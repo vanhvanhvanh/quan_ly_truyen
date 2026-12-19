@@ -5,6 +5,7 @@
 <title>Thư viện truyện</title>
 <meta name="claude:search" content="Ứng dụng quản lý thư viện truyện kiểu hồ sơ lưu trữ: danh mục toàn bộ truyện từ Google Sheets, tìm kiếm và lọc, mục phân loại các truyện chưa phân loại, mục thêm truyện mới, lưu tiến độ tự động. Giao diện khung viền, nền lưới, font Lexend.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26356b">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -33,23 +34,23 @@ svg.i{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stro
 .in:focus{outline:2px solid var(--ink);outline-offset:1px}
 .srch{flex:1 1 240px;display:flex;align-items:center;gap:8px;padding:0 10px}.srch input{border:0;background:none;padding:9px 0;flex:1;min-width:0;outline:0}
 .btn{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:7px 12px;cursor:pointer;box-shadow:2px 2px 0 var(--sh);display:inline-flex;gap:6px;align-items:center;font-size:13px}
-.btn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--sh)}
+@media(hover:hover){.btn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--sh)}}
 .btn.on,.btn.pri{background:var(--ink);color:var(--paper)}
 .chip{border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:3px 9px;font-size:12px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
 .chip.on{background:var(--ink);color:var(--paper)}.chip s{text-decoration:none;opacity:.6;font-size:11px}
 .chip-ed{display:inline-flex;align-items:center;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
 .chip-ed .chip{border:0}
 .chip-act{border:0;border-left:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;padding:3px 6px;font-size:11px;display:inline-flex;align-items:center}
-.chip-act:hover{background:var(--hd);color:var(--ink)}
-.chip-act.del:hover{color:var(--stop)}
+@media(hover:hover){.chip-act:hover{background:var(--hd);color:var(--ink)}}
+@media(hover:hover){.chip-act.del:hover{color:var(--stop)}}
 .card-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:2px 7px;background:var(--chip);align-self:start;justify-self:start}
-.card-link:hover{background:var(--ink);color:var(--paper)}
+@media(hover:hover){.card-link:hover{background:var(--ink);color:var(--paper)}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .sorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.sorts label{display:flex;flex-direction:column;gap:4px;min-width:0}.sorts .in{width:100%}
 .facets{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .card{border:1.5px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--sh);padding:12px;cursor:pointer;display:grid;gap:8px;align-content:start;text-align:left}
-.card:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--sh)}
+@media(hover:hover){.card:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--sh)}}
 .card h3{font-size:15px;line-height:1.35}
 .meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut);align-items:center}
 .tg{font-size:10px;letter-spacing:.08em;border:1px solid var(--line);padding:1px 6px;color:var(--ink);background:var(--chip);align-self:start;justify-self:start}
@@ -67,7 +68,7 @@ svg.i{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stro
 :root[data-theme="dark"] .s4{color:#2e1065;background:#c084fc;border-color:#e9d5ff}
 .stars{color:var(--warn);letter-spacing:2px;font-size:14px}.stars .o{color:var(--line)}
 .empty{padding:30px;text-align:center;color:var(--mut)}
-#md{position:fixed;inset:0;background:rgba(10,14,35,.55);display:none;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 12px 20px;z-index:20}
+#md{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,14,35,.55);display:none;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(20px + env(safe-area-inset-bottom,0px));z-index:20;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #md.show{display:block}.mw{max-width:760px;margin:0 auto;display:grid;gap:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
 .sub{border:1px solid var(--ink);background:var(--paper)}.sub .hd{font-size:9px;padding:6px 10px}
@@ -88,6 +89,24 @@ textarea.in{width:100%;min-height:150px;resize:vertical}
 .pk .chips{max-height:150px;overflow:auto}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--paper);padding:8px 14px;max-width:90vw}
 iframe.pdf{width:100%;height:75vh;border:1.5px solid var(--ink);background:#fff}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,select,.card,.qi,.chip,label.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.card h3,.hd span,.fn,.qi,.name,.st b{overflow-wrap:anywhere;min-width:0}
+.ft{flex-wrap:wrap;gap:8px}.code{max-width:45%}
+.mw{min-width:0}.mw .box,.bd{min-width:0}
+@media(max-width:760px),(pointer:coarse){
+ input,select,textarea{font-size:16px}
+ .wrap{padding:12px;gap:14px}.bd{padding:12px}
+ .btn{padding:10px 14px;min-height:42px}
+ .chip{padding:7px 11px;min-height:34px;font-size:13px}
+ .chip-act{padding:7px 10px;min-height:34px}
+ .qi{padding:12px}
+ .star{padding:6px 5px;font-size:26px}
+ .in:not(.srch){padding:10px 12px}
+ .sorts{grid-template-columns:1fr 1fr}
+ .grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){.sorts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -552,18 +571,23 @@ function fixBook(b,reloc){const mv=[];FLD.forEach(k=>{if(b[k]==null)return;const
 const SG=[[/bg/i,'g','Boy Girl'],[/đoản|ngắn/i,'g','Đoản / Ngắn'],[/(^|[^a-zđ])h([^a-zđ]|$)|cao h/i,'x','H văn'],[/np/i,'r','NP'],[/ngôi 1/i,'v','Ngôi thứ nhất'],[/chủ công/i,'v','Chủ công'],[/chủ thụ/i,'v','Chủ thụ'],[/kinh dị/i,'x','Kinh dị'],[/tu tiên/i,'h','Tu tiên'],[/niên thượng/i,'r','Niên thượng']];
 
 /* --- lưu tệp bằng IndexedDB --- */
-const DB=()=>new Promise((ok,no)=>{const r=indexedDB.open('nv_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const tx=async(m,fn)=>{const d=await DB();return new Promise((ok,no)=>{const t=d.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+let _dbp=null;
+const DB=()=>_dbp||(_dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('nv_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{_dbp=null;no(r.error)};r.onblocked=()=>{_dbp=null;no(new Error('blocked'))}}catch(x){_dbp=null;no(x)}}));
+const tx=async(m,fn)=>{const d=await DB();return new Promise((ok,no)=>{const t=d.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||new Error('abort'))})};
 const fOf=id=>FILES.filter(f=>f.bookId===id);
 const sz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 async function fLoad(){try{const a=await tx('readonly',s=>s.getAll());FILES=(a||[]).map(({blob,...m})=>m);render()}catch(_){}}
 async function addFiles(id,list){let n=0;for(const f of list){if(!/\.(epub|pdf)$/i.test(f.name))continue;const r={id:uid(),bookId:id,name:f.name,size:f.size,blob:f};try{await tx('readwrite',s=>s.put(r));FILES.push({id:r.id,bookId:id,name:r.name,size:r.size});n++}catch(_){toast('Không lưu được tệp: '+f.name)}}return n}
 async function fDelete(id){try{await tx('readwrite',s=>s.delete(id))}catch(_){}FILES=FILES.filter(f=>f.id!==id)}
+const isMob=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(matchMedia&&matchMedia('(pointer:coarse)').matches&&innerWidth<900);
 async function fOpen(id){const m=FILES.find(f=>f.id===id);if(!m)return;
  if(!/\.pdf$/i.test(m.name)){toast('EPUB chưa đọc trực tiếp được trong trang, hãy bấm Tải xuống để mở bằng app đọc sách');return}
- const r=await tx('readonly',s=>s.get(id));const u=URL.createObjectURL(new Blob([r.blob],{type:'application/pdf'}));
- modal(`<section class="box"><div class="hd"><span>${e(m.name)}</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd"><iframe class="pdf" src="${u}" title="PDF"></iframe></div><div class="ft"><button class="btn" data-a="fdl" data-v="${id}">Tải xuống</button></div></section>`)}
-async function fDl(id){const m=FILES.find(f=>f.id===id);if(!m)return;const r=await tx('readonly',s=>s.get(id));
+ let r;try{r=await tx('readonly',s=>s.get(id))}catch(_){toast('Không đọc được tệp trên thiết bị này');return}
+ if(!r||!r.blob){toast('Không tìm thấy nội dung tệp');return}
+ const u=URL.createObjectURL(new Blob([r.blob],{type:'application/pdf'}));
+ const body=isMob()?`<div class="dl"><span class="note">Trình duyệt điện thoại không xem PDF ngay trong trang được. Bấm “Mở PDF” để xem ở tab mới, hoặc “Tải xuống”.</span><a class="btn pri" style="justify-self:start" href="${u}" target="_blank" rel="noopener">${ic('book')}Mở PDF</a></div>`:`<iframe class="pdf" src="${u}" title="PDF"></iframe>`;
+ modal(`<section class="box"><div class="hd"><span>${e(m.name)}</span><button class="btn" data-a="close" aria-label="Đóng">${ic('x')}</button></div><div class="bd">${body}</div><div class="ft"><button class="btn" data-a="fdl" data-v="${id}">Tải xuống</button></div></section>`)}
+async function fDl(id){const m=FILES.find(f=>f.id===id);if(!m)return;let r;try{r=await tx('readonly',s=>s.get(id))}catch(_){toast('Không đọc được tệp trên thiết bị này');return}if(!r||!r.blob){toast('Không tìm thấy nội dung tệp');return}
  try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:m.name,data:r.blob});return}}catch(x){if(x&&x.code==='declined')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=m.name;document.body.appendChild(a);a.click();a.remove()}
 const tk=s=>nk(s).split(' ').filter(Boolean);
@@ -626,6 +650,16 @@ function syncEd(k,oldV,newV){document.querySelectorAll('.ed .pk[data-k="'+k+'"]'
    if(ex){if(on)ex.querySelector('.chip').classList.add('on');w.remove();return}
    w.querySelectorAll('[data-v]').forEach(x=>x.dataset.v=newV);c.textContent=newV});
   pkSync(p)})}
+const PAIR={top:'bot',bot:'top',s1:'s2',s2:'s1'};
+function addChipOpt(p,v){if(!p||[...p.querySelectorAll('.chip')].some(x=>x.dataset.v===v))return;const k=p.dataset.k;
+ p.querySelector('.chips').insertAdjacentHTML('beforeend',`<span class="chip-ed"><button type="button" class="chip" data-a="pkt" data-v="${e(v)}">${e(v)}</button><button type="button" class="chip-act" data-a="pke" data-k="${k}" data-v="${e(v)}" title="Đổi tên tag">${ic('edit')}</button><button type="button" class="chip-act del" data-a="pkd" data-k="${k}" data-v="${e(v)}" title="Xóa tag">${ic('x')}</button></span>`)}
+function syncPair(k,v){const o=PAIR[k];if(!o)return;
+ [k,o].forEach(x=>{TAX[x]=TAX[x]||[];if(!TAX[x].some(y=>nz(y)===v))TAX[x].push(v)});
+ document.querySelectorAll('.ed .pk[data-k="'+o+'"]').forEach(p=>addChipOpt(p,v));save()}
+function pairMigrate(){let f=null;try{f=localStorage.getItem('nv_pair_1')}catch(_){}if(f)return;
+ [['top','bot'],['s1','s2']].forEach(([a,b])=>{const u=[],add=v=>{v=nz(v);if(v&&!u.includes(v))u.push(v)};
+  [a,b].forEach(k=>{(TAX[k]||[]).forEach(add);books.forEach(bk=>sp(bk[k]).forEach(add))});TAX[a]=u.slice();TAX[b]=u.slice()});
+ persistTax();try{localStorage.setItem('nv_pair_1','1');localStorage.setItem('nv_unsynced','1')}catch(_){}}
 function afterTag(){const ed=document.querySelector('.ed');
  if(ed){if(ed.closest('#md'))render();else{const n=document.querySelector('.navb');if(n)n.outerHTML=navH()}return}
  refresh()}
@@ -653,7 +687,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-a]
  else if(a==='pickc'){cid=v;render();if(innerWidth<760)document.querySelector('.ed')?.scrollIntoView()}
  else if(a==='pkt'){t.classList.toggle('on');pkSync(t.closest('.pk'))}
  else if(a==='pke'){const k=t.dataset.k,oldV=t.dataset.v;const wrap=t.closest('.chip-ed');if(!wrap||wrap.dataset.editing)return;wrap.dataset.editing=1;
-   const inp=document.createElement('input');inp.className='in';inp.style.cssText='padding:2px 6px;font-size:12px;width:130px';inp.value=oldV;
+   const inp=document.createElement('input');inp.className='in';inp.style.cssText='padding:4px 8px;width:150px';inp.value=oldV;
    wrap.style.display='none';wrap.after(inp);inp.focus();inp.select();
    let done=0;const end=()=>{if(done)return false;done=1;inp.remove();wrap.style.display='';delete wrap.dataset.editing;return true};
    const commit=()=>{const nv=inp.value.trim();if(!end())return;if(nv&&nv!==oldV)renameTag(k,oldV,nv)};
@@ -671,8 +705,8 @@ document.addEventListener('change',async ev=>{const t=ev.target;
  if(t.id==='mf'){pend=[...t.files].filter(f=>/\.(epub|pdf)$/i.test(f.name)).map(f=>({file:f,bookId:match(f.name)}));render()}
  else if(t.id==='df'&&books[view]){const n=await addFiles(books[view].id,[...t.files]);toast(`Đã lưu ${n} tệp`);refresh()}
  else if(t.classList.contains('pm'))pend[+t.dataset.i].bookId=t.value});
-document.addEventListener('input',ev=>{if(ev.target.id==='cq'){cq=ev.target.value;const p=ev.target.selectionStart;render();const i=document.getElementById('cq');i.focus();i.setSelectionRange(p,p)}});
-document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.dataset&&t.dataset.a==='pkn'){ev.preventDefault();const v=t.value.replace(/,/g,' ').trim();if(v){setChip(t.closest('.pk'),v);t.value=''}}});
+document.addEventListener('input',ev=>{if(ev.target.id==='cq'){cq=ev.target.value;clearTimeout(cT);cT=setTimeout(updCls,120)}});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.dataset&&t.dataset.a==='pkn'){ev.preventDefault();const v=t.value.replace(/,/g,' ').trim();if(v){const pp=t.closest('.pk');setChip(pp,v);syncPair(pp.dataset.k,nz(v));t.value=''}}});
 
 const KEY='nv_lib_v2',OLD='nv_lib_v1';
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(books))}catch(_){}}
@@ -683,7 +717,7 @@ function load(){loadTax();let raw=null;try{raw=localStorage.getItem(KEY)}catch(_
   const have=new Set(books.map(b=>nk(b.n)));SEED.map(mk).forEach(b=>{if(!have.has(nk(b.n))){fixBook(b,true);books.push(b);have.add(nk(b.n))}})}
  {let fl=null;try{fl=localStorage.getItem('nv_seed_3')}catch(_){}
  if(!fl){const have=new Set(books.map(b=>nk(b.n)));SEED.forEach(a=>{const b=mk(a);if(!have.has(nk(b.n))){fixBook(b,true);books.push(b);have.add(nk(b.n))}});try{localStorage.setItem('nv_seed_3','1')}catch(_){}}}
- books.forEach(b=>{if(!b.id)b.id=uid();fixBook(b,false)});persist()}
+ books.forEach(b=>{if(!b.id)b.id=uid();fixBook(b,false)});pairMigrate();persist()}
 const tagOf=b=>(b.n.match(/^\[([^\]]+)\]/)||[])[1]||'';
 const title=b=>b.n.replace(/^\[[^\]]+\]\s*/,'');
 const vals=(b,k)=>(k==='tag'?sp(tagOf(b)):k==='sx'?sp(b.s1).concat(sp(b.s2)):k==='st'?[b.st||'Chưa đọc']:sp(b[k])).map(nz);
@@ -699,11 +733,11 @@ function filtered(){const t=q.toLowerCase();return books.map((b,i)=>[b,i]).filte
 const stars=(n,on)=>`<span class="stars">${[1,2,3,4,5].map(i=>on?`<button class="star" data-a="rate" data-v="${i}">${i<=n?'★':'☆'}</button>`:i<=n?'★':'<span class="o">★</span>').join('')}</span>`;
 const sIdx=b=>Math.max(0,ST.indexOf(b.st));
 const badge=b=>`<span class="badge s${sIdx(b)}">${ic(SI[sIdx(b)])}${e(ST[sIdx(b)])}</span>`;
-function renderLib(){
+function renderLib(target){
  const n=books.length,done=books.filter(b=>b.st==='Đọc xong').length,rd=books.filter(b=>b.st==='Đang đọc').length,ps=books.filter(b=>b.st==='Tạm dừng').length,pc=n?Math.round(done/n*100):0;
  const L=filtered(),act=Object.entries(sel).flatMap(([k,s])=>[...s].map(v=>[k,v]));
  const fc=counts(openF);
- document.getElementById('app').innerHTML=`
+ (target||document.getElementById('app')).innerHTML=`
  <section class="box"><div class="hd"><span>REF: LIB-2026 / FILE-001</span><span id="cs">${csText()}</span></div>
  <div class="bd"><div class="lbl">${ic('book')} Novel archive</div><h1>Thư viện truyện của tui</h1>
  <div class="lbl">Reading registry / quản lý &amp; phân loại</div>
@@ -730,7 +764,10 @@ function renderLib(){
  <div class="chips">${vals(b,'g').concat(vals(b,'t')).slice(0,4).map(v=>`<span class="tg">${e(v)}</span>`).join('')}</div><div class="meta">${stars(b.rt)}</div></div>`).join('')}</div>`:'<div class="empty">Không có truyện phù hợp bộ lọc.</div>'}
  </div><div class="ft"><span>Source</span><span>localStorage · Lexend</span></div></section>`;
 }
-function modal(h){const m=document.getElementById('md');m.innerHTML=h?`<div class="mw">${h}</div>`:'';m.classList.toggle('show',!!h)}
+let qT=null,cT=null;
+function updLib(){if(tab!=='lib'){render();return}const t=document.createElement('div');renderLib(t);const a=document.getElementById('app').children[3],b=t.children[2];if(a&&b)a.replaceWith(b);else render()}
+function updCls(){const ed=document.querySelector('.cls .ed');if(ed&&!cid&&ed.dataset.id)cid=ed.dataset.id;const t=document.createElement('div');t.innerHTML=clsV();const nl=t.querySelector('.ql'),ol=document.querySelector('.ql');if(nl&&ol)ol.innerHTML=nl.innerHTML;else render()}
+function modal(h){document.documentElement.style.overflow=h?'hidden':'';const m=document.getElementById('md');m.innerHTML=h?`<div class="mw">${h}</div>`:'';m.classList.toggle('show',!!h)}
 function detail(i){view=i;const b=books[i],n=chap(b);
  modal(`<section class="box"><div class="hd"><span>FILE-${String(i+1).padStart(3,'0')} / Hồ sơ truyện</span><button class="btn" data-a="close" aria-label="Đóng">${ic('x')}</button></div><div class="bd">
  <div class="row" style="justify-content:space-between"><span class="tg">${e(tagOf(b)||'—')}</span>${badge(b)}</div><h1 style="font-size:22px">${e(title(b))}</h1>
@@ -779,7 +816,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(
  else if(a==='exp'){const ta=document.getElementById('ta');ta.value=[F.map(f=>f[1]).concat('Đánh giá').join('\t')].concat(books.map(b=>F.map(f=>cell(b[f[0]])).concat('★'.repeat(b.rt)).join('\t'))).join('\n');ta.select()}
  else if(a==='seed'){books=SEED.map(mk);save();modal('');render()}
  else if(a==='theme'){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark'}});
-document.addEventListener('input',ev=>{if(ev.target.id==='q'){q=ev.target.value;const p=ev.target.selectionStart;render();const i=document.getElementById('q');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('input',ev=>{if(ev.target.id==='q'){q=ev.target.value;clearTimeout(qT);qT=setTimeout(updLib,120)}});
 document.addEventListener('change',ev=>{if(ev.target.dataset&&ev.target.dataset.sort){SO[ev.target.dataset.sort]=ev.target.value;render()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')modal('');if(ev.key==='Enter'&&ev.target.classList.contains('card'))ev.target.click()});
 load();render();cloudInit();
