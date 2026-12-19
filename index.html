@@ -119,7 +119,7 @@ const SEED=[["[1TG trong XN] Thái Tử Điên Khùng U Ám Và Bé Thư Đồng
 S("[BG-H] Bé Chanh Siêu Chua - Thập Cửu Thúc","Đang đọc"),S("[BG-H] Khách Trọ","Đang đọc"),S("[BG-H] Rắp Tâm Chiếm Đoạt","Đang đọc"),S("[NP] Cách Beta Sinh Tồn Trong Mạt Thế","Đang đọc"),
 S("[Mục lục] Chào Mừng Đến Với Phòng Livestream Ác Mộng – Tang Ốc – Edit Adudu","Tạm dừng",5)];
 const mk=a=>{const o={id:uid()};F.forEach((f,i)=>o[f[0]]=String(a[i]??'').trim());const r=a[18];o.rt=typeof r==='number'?r:(String(r||'').match(/★/g)||[]).length;return o};
-let books=[],q='',SO={st:'',rt:'',c:'',n:'asc'},sel={},openF='g',view=null;
+let books=[],q='',SO={rt:'',c:'',n:'asc'},sel={},openF='g',view=null;
 /* ===== Mở rộng: toàn bộ sheet, phân loại, thêm truyện, tệp epub/pdf ===== */
 /* ===== Lưu tiến độ: trình duyệt + đám mây (db riêng tư) + file sao lưu ===== */
 let cloudState='local',CL=null,cloudOK=false,pushT=null;
@@ -693,7 +693,6 @@ function filtered(){const t=q.toLowerCase();return books.map((b,i)=>[b,i]).filte
  if(t&&!(b.n+' '+b.a+' '+b.note).toLowerCase().includes(t))return false;
  return Object.entries(sel).every(([k,s])=>!s.size||vals(b,k).some(v=>s.has(v)))}).sort((x,y)=>{const a=x[0],b=y[0];
  const sc=(va,vb,d)=>{if(!va&&!vb)return 0;if(!va)return 1;if(!vb)return -1;return (va-vb)*(d==='desc'?-1:1)};
- if(SO.st){const ra=(a.st||ST[0])===SO.st?0:1,rb=(b.st||ST[0])===SO.st?0:1;if(ra!==rb)return ra-rb;const o=ST.indexOf(a.st||ST[0])-ST.indexOf(b.st||ST[0]);if(o)return o}
  if(SO.rt){const r=sc(a.rt||0,b.rt||0,SO.rt);if(r)return r}
  if(SO.c){const r=sc(chap(a),chap(b),SO.c);if(r)return r}
  return title(a).localeCompare(title(b),'vi')*(SO.n==='desc'?-1:1)})}
@@ -718,7 +717,7 @@ function renderLib(){
  <div class="row"><label class="in srch" style="display:flex">${ic('search')}<input id="q" placeholder="Tìm tên truyện, tác giả, ghi chú…" value="${e(q)}"></label>
 
  <button class="btn" data-a="theme" aria-label="Đổi giao diện">${ic('sun')}</button></div>
- <div class="sorts">${[["n", "Tên", [["", "— Mặc định —"], ["asc", "A đến Z"], ["desc", "Z đến A"]]], ["rt", "Đánh giá", [["", "— Không sắp xếp —"], ["asc", "Thấp đến cao"], ["desc", "Cao đến thấp"]]], ["c", "Số chương", [["", "— Không sắp xếp —"], ["asc", "Ít đến nhiều"], ["desc", "Nhiều đến ít"]]], ["st", "Trạng thái", [["", "— Không sắp xếp —"], ["Chưa đọc", "Chưa đọc"], ["Đang đọc", "Đang đọc"], ["Đọc xong", "Đọc xong"], ["Tạm dừng", "Tạm dừng"], ["Drop", "Drop"]]]].map(g=>`<label><span class="lbl">${ic('sort')} ${g[1]}</span><select class="in" data-sort="${g[0]}" aria-label="Sắp xếp theo ${g[1]}">${g[2].map(o=>`<option value="${e(o[0])}"${SO[g[0]]===o[0]?' selected':''}>${e(o[1])}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="sorts">${[["n", "Tên", [["", "— Mặc định —"], ["asc", "A đến Z"], ["desc", "Z đến A"]]], ["rt", "Đánh giá", [["", "— Không sắp xếp —"], ["asc", "Thấp đến cao"], ["desc", "Cao đến thấp"]]], ["c", "Số chương", [["", "— Không sắp xếp —"], ["asc", "Ít đến nhiều"], ["desc", "Nhiều đến ít"]]]].map(g=>`<label><span class="lbl">${ic('sort')} ${g[1]}</span><select class="in" data-sort="${g[0]}" aria-label="Sắp xếp theo ${g[1]}">${g[2].map(o=>`<option value="${e(o[0])}"${SO[g[0]]===o[0]?' selected':''}>${e(o[1])}</option>`).join('')}</select></label>`).join('')}</div>
  <div class="facets">${FAC.map(f=>`<button class="chip ${openF===f[0]?'on':''}" data-a="fac" data-v="${f[0]}">${ic(f[2])}${f[1]}${sel[f[0]]&&sel[f[0]].size?' ('+sel[f[0]].size+')':''}</button>`).join('')}</div>
  <div class="chips">${fc.length?fc.map(([v,c])=>`<button class="chip ${sel[openF]&&sel[openF].has(v)?'on':''}" data-a="val" data-v="${e(v)}">${e(v)} <s>${c}</s></button>`).join(''):'<span class="note">Chưa có dữ liệu cho mục này.</span>'}</div>
  ${act.length?`<div class="chips" style="margin-top:12px"><span class="lbl" style="align-self:center">Đang lọc:</span>${act.map(([k,v])=>`<button class="chip on" data-a="rm" data-k="${k}" data-v="${e(v)}">${e(v)} ${ic('x')}</button>`).join('')}<button class="chip" data-a="clr">Xóa hết</button></div>`:''}
