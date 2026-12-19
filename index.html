@@ -130,7 +130,8 @@ function cloudQueue(){clearTimeout(pushT);if(CL&&cloudOK)pushT=setTimeout(cloudP
 async function cloudPush(){if(!CL)return;setCloud('sync');
  try{const ch=[];for(let i=0;i<books.length;i+=40)ch.push(books.slice(i,i+40));
   for(let i=0;i<ch.length;i++)await CL.doc('c'+i).set({json:JSON.stringify(ch[i])});
-  await CL.doc('meta').set({chunks:ch.length,count:books.length,updated:Date.now()});
+  await CL.doc('tax').set({json:JSON.stringify(TAX)});
+   await CL.doc('meta').set({chunks:ch.length,count:books.length,updated:Date.now()});
   try{localStorage.removeItem('nv_unsynced')}catch(_){}setCloud('ok')}catch(_){setCloud('err')}}
 async function cloudInit(){try{if(!window.claude)return;
  const db=await claude.use('db'),us=await claude.use('user');if(!db||!us)return;
@@ -138,15 +139,16 @@ async function cloudInit(){try{if(!window.claude)return;
  CL=db.collection('data/users/'+id+'/lib');setCloud('sync');
  const m=await CL.doc('meta').get();let un=false;try{un=localStorage.getItem('nv_unsynced')==='1'}catch(_){}
  if(m.exists&&!un){const n=m.data().chunks,a=[];for(let i=0;i<n;i++){const d=await CL.doc('c'+i).get();if(!d.exists)throw new Error('missing');a.push(...JSON.parse(d.data().json))}
-  if(a.length){books=a;books.forEach(fixBook);persist();render()}setCloud('ok')}
+  try{const t=await CL.doc('tax').get();if(t.exists)applyTax(JSON.parse(t.data().json))}catch(_){}
+   if(a.length){books=a;books.forEach(b=>fixBook(b,false));persist();persistTax();render()}setCloud('ok')}
  else await cloudPush();
  cloudOK=true;try{if(localStorage.getItem('nv_unsynced')==='1')cloudPush()}catch(_){}}catch(_){setCloud('err')}}
-async function backup(){const data=JSON.stringify({v:1,books});
+async function backup(){const data=JSON.stringify({v:1,books,tax:TAX});
  try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:'thu-vien-truyen-sao-luu.json',data});return}}catch(x){if(x&&x.code==='declined')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='thu-vien-truyen-sao-luu.json';document.body.appendChild(a);a.click();a.remove()}
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-a=bk]'))backup()});
 document.addEventListener('change',ev=>{if(ev.target.id!=='rs')return;const f=ev.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const j=JSON.parse(r.result),a=Array.isArray(j)?j:j.books;if(!Array.isArray(a))throw 0;mergeIn(a.filter(o=>o&&o.n).map(o=>({...mk([]),...o,id:o.id||uid()})));modal('');render()}catch(_){toast('File sao lưu không hợp lệ')}};r.readAsText(f)});
+ r.onload=()=>{try{const j=JSON.parse(r.result),a=Array.isArray(j)?j:j.books;if(!Array.isArray(a))throw 0;if(!Array.isArray(j)&&j.tax)applyTax(j.tax);mergeIn(a.filter(o=>o&&o.n).map(o=>({...mk([]),...o,id:o.id||uid()})));modal('');render()}catch(_){toast('File sao lưu không hợp lệ')}};r.readAsText(f)});
 const SHEET_TOTAL=391;
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
 const nk=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -536,11 +538,15 @@ const TRAIT=['Acc clone','Chiếm hữu cao','Chúa hề','Con ông cháu cha','
 const GENDER=['Bình thường','Lính gác','Dẫn đường','Song tính','Alpha','Omega','Beta','Enigma','Nhân thú'];
 const TAX={g:['Boy love','Boy girl','Đoản / Ngắn'],v:['Chủ công','Chủ thụ','Ngôi thứ nhất','Ngôi thứ ba'],h:['Dị năng','Linh dị thần quái','Quy tắc quái đàm','Tu tiên','Thần tiên yêu quái','Hệ thống','Linh hồn','Đọc tâm'],b:['Cung đình hầu tước','Quân đội','Đô thị','Giang hồ','Học đường','Hào môn','Chiến tranh','Nông thôn','Sinh tồn','Thế giới phó bản','Thương trường','Nhân thú','ABO','Lính gác dẫn đường','Sinh con'],l:['Ẩm thực','Du lịch','Esport','Học tập','Livestream','Ngành Hàng không','Nuôi con','Phá án','Showbiz','Phong thủy - Tâm linh','Y tế','Thể thao','Công sở','Cung đấu','Chính trị','Tham mưu - Tác chiến','Trừ yêu / diệt ma / bắt quái','Đời thường','Vượt ải'],t:['Hiện đại','Cổ đại','Cận đại - Dân quốc','Mạt thế','Trùng sinh','Xuyên sách','Xuyên không','Xuyên nhanh','Vô hạn lưu','Quay ngược thời gian','Các dòng thời gian đan xen','Kiếp trước kiếp này'],x:['Báo thù','Thăng cấp','H văn','Thịt vụn','NTR (ngoại tình)','Rape (cưỡng hiếp)','Tam quan lệch lạc','Máo chó','Giả chết','Vả mặt','Quyền mưu người lớn','Quyền mưu trẻ con','Nhẹ nhàng','Ngọt - Sủng','Chậm rãi','Hề hước','Kinh dị','Đường trộn thủy tinh','Duyên trời tác hợp','Tình hữu độc chung','Mary Sue','Age gap','Size gap'],r:['Bạn chịch','Bạn cùng phòng','Bao nuôi','BDSM','Cưới trước yêu sau','Cứu rỗi','Gả thay','Gương vỡ lại lành','Gương vỡ không lành','Ép yêu','Giam cầm','Hợp đồng','Kẻ thù','Kiếp trước kiếp này','Thế thân','Nuôi từ bé','Vừa gặp đã yêu','Lâu ngày sinh tình','Trúc mã trúc mã','Thanh mai trúc mã','Yêu thầm','Yêu qua mạng','Từ giả thành thật','Niên hạ','Niên thượng','Thầy trò / Sư đồ','NP','Đa ái','Xứng đôi vừa lứa','Lợi dụng lẫn nhau','Hoan hỉ oan gia','Quân thần','Anh em kế','Cường x Cường','Thu hút lẫn nhau'],top:TRAIT,bot:TRAIT,s1:GENDER,s2:GENDER};
 Object.values(TAX).flat().forEach(v=>{CAN[v.toLowerCase()]=CAN[v.toLowerCase()]||v});
+function regCAN(){Object.values(TAX).flat().forEach(v=>{CAN[v.toLowerCase()]=CAN[v.toLowerCase()]||v})}
+function applyTax(t){if(!t||typeof t!=='object')return;Object.keys(TAX).forEach(k=>{if(Array.isArray(t[k]))TAX[k]=t[k].map(String)});regCAN()}
+function persistTax(){try{localStorage.setItem('nv_tax_v1',JSON.stringify(TAX))}catch(_){}}
+function loadTax(){try{const r=localStorage.getItem('nv_tax_v1');if(r)applyTax(JSON.parse(r))}catch(_){}}
 const FLD=['g','v','h','b','l','t','x','r','top','bot','s1','s2'];
 const ALIAS={'qui tắc quái đàm':'Quy tắc quái đàm','cận đại':'Cận đại - Dân quốc','ngọt':'Ngọt - Sủng','con ông cháo cha':'Con ông cháu cha'};
-function fixBook(b){const mv=[];FLD.forEach(k=>{if(b[k]==null)return;const out=[];
+function fixBook(b,reloc){const mv=[];FLD.forEach(k=>{if(b[k]==null)return;const out=[];
  sp(String(b[k]).replace(/trừ yêu, ?diệt ma, ?bắt quái/gi,'Trừ yêu / diệt ma / bắt quái')).forEach(raw=>{const v=nz(ALIAS[raw.toLowerCase()]||raw);
-  if(!TAX[k].includes(v)){const o=FLD.slice(0,8).filter(f=>f!==k&&TAX[f].includes(v));if(o.length===1){mv.push([o[0],v]);return}}
+  if(reloc&&!TAX[k].includes(v)){const o=FLD.slice(0,8).filter(f=>f!==k&&TAX[f].includes(v));if(o.length===1){mv.push([o[0],v]);return}}
   out.push(v)});b[k]=[...new Set(out)].join(', ')});
  mv.forEach(([f,v])=>{const c=sp(b[f]).map(nz);if(!c.includes(v)){c.push(v);b[f]=c.join(', ')}})}
 const SG=[[/bg/i,'g','Boy Girl'],[/đoản|ngắn/i,'g','Đoản / Ngắn'],[/(^|[^a-zđ])h([^a-zđ]|$)|cao h/i,'x','H văn'],[/np/i,'r','NP'],[/ngôi 1/i,'v','Ngôi thứ nhất'],[/chủ công/i,'v','Chủ công'],[/chủ thụ/i,'v','Chủ thụ'],[/kinh dị/i,'x','Kinh dị'],[/tu tiên/i,'h','Tu tiên'],[/niên thượng/i,'r','Niên thượng']];
@@ -569,7 +575,7 @@ const refresh=()=>{render();if(document.getElementById('md').classList.contains(
 
 /* --- gộp dữ liệu nhập từ sheet --- */
 function mergeIn(out){const m=new Map(books.map(b=>[nk(b.n),b]));let add=0,upd=0;
- out.forEach(o=>{fixBook(o);const x=m.get(nk(o.n));if(x){Object.keys(o).forEach(k=>{if(k!=='id'&&o[k])x[k]=o[k]});upd++}else{books.push(o);m.set(nk(o.n),o);add++}});
+ out.forEach(o=>{fixBook(o,true);const x=m.get(nk(o.n));if(x){Object.keys(o).forEach(k=>{if(k!=='id'&&o[k])x[k]=o[k]});upd++}else{books.push(o);m.set(nk(o.n),o);add++}});
  save();toast(`Thêm ${add} truyện mới, cập nhật ${upd} truyện`)}
 
 /* --- giao diện --- */
@@ -612,16 +618,27 @@ function render(){renderLib();const app=document.getElementById('app');app.child
 /* --- thao tác --- */
 const pkSync=p=>{p.querySelector('[type=hidden]').value=[...p.querySelectorAll('.chip.on')].map(x=>x.dataset.v).join(', ')};
 function setChip(p,v){if(!p)return;v=nz(v);let c=[...p.querySelectorAll('.chip')].find(x=>x.dataset.v===v);if(!c){const h=p.querySelector('.chips');const k=p.dataset.k;h.insertAdjacentHTML('beforeend',`<span class="chip-ed"><button type="button" class="chip" data-a="pkt" data-v="${e(v)}">${e(v)}</button><button type="button" class="chip-act" data-a="pke" data-k="${k}" data-v="${e(v)}" title="Đổi tên tag">${ic('edit')}</button><button type="button" class="chip-act del" data-a="pkd" data-k="${k}" data-v="${e(v)}" title="Xóa tag">${ic('x')}</button></span>`);c=h.lastElementChild.querySelector('.chip')}c.classList.add('on');pkSync(p)}
+function syncEd(k,oldV,newV){document.querySelectorAll('.ed .pk[data-k="'+k+'"]').forEach(p=>{
+  [...p.querySelectorAll('.chip-ed')].filter(w=>w.querySelector('.chip').dataset.v===oldV).forEach(w=>{
+   const c=w.querySelector('.chip'),on=c.classList.contains('on');
+   if(newV==null){w.remove();return}
+   const ex=[...p.querySelectorAll('.chip-ed')].find(x=>x!==w&&x.querySelector('.chip').dataset.v===newV);
+   if(ex){if(on)ex.querySelector('.chip').classList.add('on');w.remove();return}
+   w.querySelectorAll('[data-v]').forEach(x=>x.dataset.v=newV);c.textContent=newV});
+  pkSync(p)})}
+function afterTag(){const ed=document.querySelector('.ed');
+ if(ed){if(ed.closest('#md'))render();else{const n=document.querySelector('.navb');if(n)n.outerHTML=navH()}return}
+ refresh()}
 function renameTag(k,oldV,newV){newV=nz(newV.replace(/,/g,' ').trim());if(!newV||newV===oldV)return;
- if(TAX[k]){const idx=TAX[k].findIndex(x=>nz(x)===oldV);if(idx>=0)TAX[k][idx]=newV;else TAX[k].push(newV);TAX[k]=[...new Set(TAX[k].map(nz))]}
+ if(TAX[k]){const had=TAX[k].some(x=>nz(x)===oldV);TAX[k]=TAX[k].map(x=>nz(x)===oldV?newV:x);if(!had)TAX[k].push(newV);TAX[k]=[...new Set(TAX[k].map(nz))]}
  books.forEach(b=>{const arr=sp(b[k]).map(nz);if(arr.includes(oldV)){b[k]=[...new Set(arr.map(x=>x===oldV?newV:x))].join(', ')}});
  if(sel[k]&&sel[k].has(oldV)){sel[k].delete(oldV);sel[k].add(newV)}
- save();toast(`Đã đổi tên tag "${oldV}" → "${newV}"`);refresh()}
+ save();syncEd(k,oldV,newV);toast(`Đã đổi tên tag "${oldV}" → "${newV}"`);afterTag()}
 function deleteTag(k,oldV){
  if(TAX[k])TAX[k]=TAX[k].filter(x=>nz(x)!==oldV);
  books.forEach(b=>{const arr=sp(b[k]).map(nz);if(arr.includes(oldV))b[k]=arr.filter(x=>x!==oldV).join(', ')});
  if(sel[k])sel[k].delete(oldV);
- save();toast(`Đã xóa tag "${oldV}"`);refresh()}
+ save();syncEd(k,oldV,null);toast(`Đã xóa tag "${oldV}"`);afterTag()}
 function nextId(id){const s=srt(),i=s.findIndex(b=>b.id===id),r=s.slice(i+1).concat(s.slice(0,i)).find(b=>cf==='todo'?uncls(b):1);return r&&r.id}
 async function saveEd(btn){const r=btn.closest('.ed'),mode=r.dataset.mode,o={};r.querySelectorAll('[name]').forEach(x=>o[x.name]=x.value.trim());
  if(!o.n){toast('Cần nhập tên truyện');return}o.rt=+o.rt||0;let b;
@@ -635,12 +652,13 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-a]
  else if(a==='cf'){cf=v;cid=null;render()}
  else if(a==='pickc'){cid=v;render();if(innerWidth<760)document.querySelector('.ed')?.scrollIntoView()}
  else if(a==='pkt'){t.classList.toggle('on');pkSync(t.closest('.pk'))}
- else if(a==='pke'){const k=t.dataset.k,oldV=t.dataset.v;const wrap=t.closest('.chip-ed');if(!wrap)return;
-  const inp=document.createElement('input');inp.className='in';inp.style.cssText='padding:2px 6px;font-size:12px;width:130px';inp.value=oldV;
-  wrap.replaceWith(inp);inp.focus();inp.select();
-  const commit=()=>{const nv=inp.value.trim();if(nv&&nv!==oldV)renameTag(k,oldV,nv);else refresh()};
-  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit()}else if(e.key==='Escape')refresh()};
-  inp.onblur=commit}
+ else if(a==='pke'){const k=t.dataset.k,oldV=t.dataset.v;const wrap=t.closest('.chip-ed');if(!wrap||wrap.dataset.editing)return;wrap.dataset.editing=1;
+   const inp=document.createElement('input');inp.className='in';inp.style.cssText='padding:2px 6px;font-size:12px;width:130px';inp.value=oldV;
+   wrap.style.display='none';wrap.after(inp);inp.focus();inp.select();
+   let done=0;const end=()=>{if(done)return false;done=1;inp.remove();wrap.style.display='';delete wrap.dataset.editing;return true};
+   const commit=()=>{const nv=inp.value.trim();if(!end())return;if(nv&&nv!==oldV)renameTag(k,oldV,nv)};
+   inp.onkeydown=ev2=>{if(ev2.key==='Enter'){ev2.preventDefault();commit()}else if(ev2.key==='Escape'){ev2.preventDefault();end()}};
+   inp.onblur=commit}
  else if(a==='pkd'){const k=t.dataset.k,oldV=t.dataset.v;if(t.dataset.s){deleteTag(k,oldV)}else{t.dataset.s=1;t.style.color='var(--stop)';t.title='Bấm lần nữa để xóa tag';toast(`Bấm nút × lần nữa để xóa tag "${oldV}"`)}}
  else if(a==='sv')saveEd(t);
  else if(a==='skip'){cid=nextId(t.closest('.ed').dataset.id);render()}
@@ -658,14 +676,14 @@ document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&
 
 const KEY='nv_lib_v2',OLD='nv_lib_v1';
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(books))}catch(_){}}
-function save(){persist();try{localStorage.setItem('nv_unsynced','1')}catch(_){}cloudQueue()}
-function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(_){}
+function save(){persist();persistTax();try{localStorage.setItem('nv_unsynced','1')}catch(_){}cloudQueue()}
+function load(){loadTax();let raw=null;try{raw=localStorage.getItem(KEY)}catch(_){}
  if(raw){try{books=JSON.parse(raw)}catch(_){books=[]}}
  else{try{books=JSON.parse(localStorage.getItem(OLD))||[]}catch(_){books=[]}
-  const have=new Set(books.map(b=>nk(b.n)));SEED.map(mk).forEach(b=>{if(!have.has(nk(b.n))){books.push(b);have.add(nk(b.n))}})}
+  const have=new Set(books.map(b=>nk(b.n)));SEED.map(mk).forEach(b=>{if(!have.has(nk(b.n))){fixBook(b,true);books.push(b);have.add(nk(b.n))}})}
  {let fl=null;try{fl=localStorage.getItem('nv_seed_3')}catch(_){}
- if(!fl){const have=new Set(books.map(b=>nk(b.n)));SEED.forEach(a=>{const b=mk(a);if(!have.has(nk(b.n))){books.push(b);have.add(nk(b.n))}});try{localStorage.setItem('nv_seed_3','1')}catch(_){}}}
- books.forEach(b=>{if(!b.id)b.id=uid();fixBook(b)});persist()}
+ if(!fl){const have=new Set(books.map(b=>nk(b.n)));SEED.forEach(a=>{const b=mk(a);if(!have.has(nk(b.n))){fixBook(b,true);books.push(b);have.add(nk(b.n))}});try{localStorage.setItem('nv_seed_3','1')}catch(_){}}}
+ books.forEach(b=>{if(!b.id)b.id=uid();fixBook(b,false)});persist()}
 const tagOf=b=>(b.n.match(/^\[([^\]]+)\]/)||[])[1]||'';
 const title=b=>b.n.replace(/^\[[^\]]+\]\s*/,'');
 const vals=(b,k)=>(k==='tag'?sp(tagOf(b)):k==='sx'?sp(b.s1).concat(sp(b.s2)):k==='st'?[b.st||'Chưa đọc']:sp(b[k])).map(nz);
