@@ -6,6 +6,8 @@
 <meta name="claude:search" content="Ứng dụng quản lý thư viện truyện kiểu hồ sơ lưu trữ: danh mục toàn bộ truyện từ Google Sheets, tìm kiếm và lọc, mục phân loại các truyện chưa phân loại, mục thêm truyện mới, lưu tiến độ tự động. Giao diện khung viền, nền lưới, font Lexend.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#26356b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -879,6 +881,10 @@ document.addEventListener('input',ev=>{if(ev.target.id==='q'){q=ev.target.value;
 document.addEventListener('change',ev=>{if(ev.target.dataset&&ev.target.dataset.sort){SO[ev.target.dataset.sort]=ev.target.value;render()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')modal('');if(ev.key==='Enter'&&ev.target.classList.contains('card'))ev.target.click()});
 load();render();cloudInit();
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 </script>
 </body>
 </html>
