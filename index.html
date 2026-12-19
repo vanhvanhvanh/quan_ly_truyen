@@ -881,6 +881,7 @@ document.addEventListener('input',ev=>{if(ev.target.id==='q'){q=ev.target.value;
 document.addEventListener('change',ev=>{if(ev.target.dataset&&ev.target.dataset.sort){SO[ev.target.dataset.sort]=ev.target.value;render()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')modal('');if(ev.key==='Enter'&&ev.target.classList.contains('card'))ev.target.click()});
 load();render();cloudInit();
+</script>
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
