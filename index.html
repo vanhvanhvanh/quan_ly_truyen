@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thư viện truyện</title>
+<meta name="claude:search" content="Ứng dụng quản lý thư viện truyện kiểu hồ sơ lưu trữ: danh mục toàn bộ truyện từ Google Sheets, tìm kiếm và lọc, mục phân loại các truyện chưa phân loại, mục thêm truyện mới, lưu tiến độ tự động. Giao diện khung viền, nền lưới, font Lexend.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eceef3;--grid:#dadde7;--paper:#f8f8f6;--hd:#e3e6ef;--ink:#26356b;--h:#17214a;--tx:#3b4468;--mut:#7b839e;--line:#c9cedd;--chip:#e6e9f5;--sh:#9aa3c0;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12162a;--grid:#1c2140;--paper:#1a2040;--hd:#232a52;--ink:#9db0ff;--h:#e8ecff;--tx:#c3cae8;--mut:#8a93b8;--line:#33407a;--chip:#26305e;--sh:#0a0d1c;--ok:#5fcf9d;--warn:#e0a85a;--stop:#ef7c8e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12162a;--grid:#1c2140;--paper:#1a2040;--hd:#232a52;--ink:#9db0ff;--h:#e8ecff;--tx:#c3cae8;--mut:#8a93b8;--line:#33407a;--chip:#26305e;--sh:#0a0d1c;--ok:#5fcf9d;--warn:#e0a85a;--stop:#ef7c8e;color-scheme:dark}
+*{box-sizing:inherit}html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:'Lexend',system-ui,sans-serif;font-size:14px;color:var(--tx);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:18px}
+.box{border:1.5px solid var(--ink);background:var(--paper);box-shadow:5px 5px 0 var(--sh)}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 12px;background:var(--hd);border-bottom:1.5px solid var(--ink);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:500}
+.bd{padding:16px}
+.lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:clamp(22px,5vw,32px);margin:6px 0 4px;color:var(--h);font-weight:600;line-height:1.25}
+h2,h3{color:var(--h);margin:0;font-weight:600}
+svg.i{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.17em;flex:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.st{border:1px solid var(--line);padding:10px 12px;background:var(--paper)}
+.st b{display:block;font-size:24px;color:var(--h);font-weight:600}
+.bar{height:6px;border:1px solid var(--ink);margin-top:6px}.bar i{display:block;height:100%;background:var(--ink)}
+.ft{display:flex;justify-content:space-between;align-items:flex-end;padding:10px 12px;border-top:1.5px solid var(--ink);background:var(--hd);font-size:10px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+.code{width:150px;height:28px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.in{border:1.5px solid var(--ink);background:var(--paper);padding:8px 10px;min-width:0}
+.in:focus{outline:2px solid var(--ink);outline-offset:1px}
+.srch{flex:1 1 240px;display:flex;align-items:center;gap:8px;padding:0 10px}.srch input{border:0;background:none;padding:9px 0;flex:1;min-width:0;outline:0}
+.btn{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:7px 12px;cursor:pointer;box-shadow:2px 2px 0 var(--sh);display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.btn:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--sh)}
+.btn.on,.btn.pri{background:var(--ink);color:var(--paper)}
+.chip{border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:3px 9px;font-size:12px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.chip.on{background:var(--ink);color:var(--paper)}.chip s{text-decoration:none;opacity:.6;font-size:11px}
+.chip-ed{display:inline-flex;align-items:center;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
+.chip-ed .chip{border:0}
+.chip-act{border:0;border-left:1px solid var(--line);background:none;color:var(--mut);cursor:pointer;padding:3px 6px;font-size:11px;display:inline-flex;align-items:center}
+.chip-act:hover{background:var(--hd);color:var(--ink)}
+.chip-act.del:hover{color:var(--stop)}
+.card-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:2px 7px;background:var(--chip);align-self:start;justify-self:start}
+.card-link:hover{background:var(--ink);color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.sorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.sorts label{display:flex;flex-direction:column;gap:4px;min-width:0}.sorts .in{width:100%}
+.facets{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{border:1.5px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--sh);padding:12px;cursor:pointer;display:grid;gap:8px;align-content:start;text-align:left}
+.card:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--sh)}
+.card h3{font-size:15px;line-height:1.35}
+.meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mut);align-items:center}
+.tg{font-size:10px;letter-spacing:.08em;border:1px solid var(--line);padding:1px 6px;color:var(--ink);background:var(--chip);align-self:start;justify-self:start}
+.badge{font-size:11px;font-weight:600;padding:3px 9px;border:1.5px solid currentColor;display:inline-flex;gap:4px;align-items:center;letter-spacing:.02em;border-radius:3px}
+.s0{color:#475569;background:#e2e8f0;border-color:#64748b}
+.s1{color:#78350f;background:#fde68a;border-color:#d97706}
+.s2{color:#064e3b;background:#6ee7b7;border-color:#059669}
+.s3{color:#881337;background:#fecdd3;border-color:#e11d48}
+.s4{color:#4c1d95;background:#ddd6fe;border-color:#7c3aed}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .s0{color:#0f172a;background:#cbd5e1;border-color:#f1f5f9}:root:not([data-theme="light"]) .s1{color:#451a03;background:#fbbf24;border-color:#fde68a}:root:not([data-theme="light"]) .s2{color:#022c22;background:#34d399;border-color:#a7f3d0}:root:not([data-theme="light"]) .s3{color:#4c0519;background:#fb7185;border-color:#fecdd3}:root:not([data-theme="light"]) .s4{color:#2e1065;background:#c084fc;border-color:#e9d5ff}}
+:root[data-theme="dark"] .s0{color:#0f172a;background:#cbd5e1;border-color:#f1f5f9}
+:root[data-theme="dark"] .s1{color:#451a03;background:#fbbf24;border-color:#fde68a}
+:root[data-theme="dark"] .s2{color:#022c22;background:#34d399;border-color:#a7f3d0}
+:root[data-theme="dark"] .s3{color:#4c0519;background:#fb7185;border-color:#fecdd3}
+:root[data-theme="dark"] .s4{color:#2e1065;background:#c084fc;border-color:#e9d5ff}
+.stars{color:var(--warn);letter-spacing:2px;font-size:14px}.stars .o{color:var(--line)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+#md{position:fixed;inset:0;background:rgba(10,14,35,.55);display:none;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 12px 20px;z-index:20}
+#md.show{display:block}.mw{max-width:760px;margin:0 auto;display:grid;gap:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.sub{border:1px solid var(--ink);background:var(--paper)}.sub .hd{font-size:9px;padding:6px 10px}
+.name{display:inline-block;border:1.5px solid var(--ink);padding:6px 12px;font-weight:600;color:var(--h);margin:6px 0}
+.dl{display:grid;gap:10px}.dl div>.lbl{margin-bottom:4px}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:6px}
+.ch i{font-style:normal;font-size:11px;text-align:center;padding:5px 0;border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--sh);color:var(--h)}.ch i.lk{border-color:var(--line);box-shadow:none;color:var(--line)}
+label{display:grid;gap:4px;font-size:12px;color:var(--mut)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.form{grid-template-columns:1fr}}.form .w{grid-column:1/-1}
+textarea.in{width:100%;min-height:150px;resize:vertical}
+.note{font-size:12px;color:var(--mut);border:1px dashed var(--line);padding:8px 12px}
+.star{background:none;border:0;cursor:pointer;color:var(--warn);font-size:22px;padding:0 2px}
+.navb{padding:10px 12px}.navb .btn{box-shadow:none}
+.cls{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:14px;align-items:start}@media(max-width:760px){.cls{grid-template-columns:1fr}.ql{max-height:38vh}}
+.ql{border:1px solid var(--ink);max-height:72vh;overflow:auto;background:var(--paper)}
+.qi{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:7px 10px;cursor:pointer;font-size:12px;line-height:1.4}.qi.on{background:var(--ink);color:var(--paper)}
+.fr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);padding:8px}.fn{flex:1 1 200px;min-width:0;word-break:break-word;color:var(--h)}
+.pk .chips{max-height:150px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--paper);padding:8px 14px;max-width:90vw}
+iframe.pdf{width:100%;height:75vh;border:1.5px solid var(--ink);background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="md"></div>
+<script>
+const P={search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',tag:'<path d="M20 12 12 20a2 2 0 0 1-2.8 0L3 13.8V3h10.8L20 9.2a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/>',star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="m5 12 5 5 9-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pause:'<path d="M8 5v14M16 5v14"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/>',pct:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',sort:'<path d="M7 4v16m-3-3 3 3 3-3M17 20V4m-3 3 3-3 3 3"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
+const F=[['n','Tên truyện'],['a','Tác giả'],['g','Thể loại'],['v','Thị giác tác phẩm'],['h','Huyền huyễn'],['b','Bối cảnh'],['l','Lĩnh vực'],['t','Thời không'],['x','Xu hướng'],['top','Thiết lập Top / Bro'],['bot','Thiết lập Bot / Sis'],['r','Mối quan hệ'],['s1','Giới tính Top'],['s2','Giới tính Bot'],['c','Số chương'],['st','Trạng thái đọc'],['m','Link truyện'],['note','Ghi chú']];
+const FAC=[['g','Thể loại','layers'],['v','Thị giác','user'],['h','Huyền huyễn','star'],['b','Bối cảnh thế giới','globe'],['l','Xoay quanh lĩnh vực','book'],['t','Thời không','clock'],['x','Xu hướng','heart'],['top','Thiết lập TOP / BRO','user'],['bot','Thiết lập BOT / SIS','user'],['r','Mối quan hệ','user'],['s1','Giới tính TOP / BRO','tag'],['s2','Giới tính BOT / SIS','tag'],['st','Trạng thái','check']];
+const ST=['Chưa đọc','Đang đọc','Đọc xong','Tạm dừng','Drop'],SI=['book','clock','check','pause','x'];
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sp=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const CAN={};const nz=v=>{if(!v)return v;const k=v.toLowerCase();return CAN[k]||(CAN[k]=v)};
+const S=(n,st,rt)=>{const a=Array(19).fill('');a[0]=n;a[15]=st;a[18]=rt||0;return a};
+const SEED=[["[1TG trong XN] Thái Tử Điên Khùng U Ám Và Bé Thư Đồng Mềm Mại - Hồng Trà Thúc Thúc","Hồng Trà Thúc Thúc","Boy love","Ngôi thứ ba, Chủ thụ","Hệ thống","Cung đình hầu tước","","Xuyên nhanh, Cổ đại","","Tâm cơ","Ngây thơ","Quân thần, Ép yêu, Giam cầm","","","48","Chưa đọc","","Anh Thái tử tâm cơ dụ dỗ em bé thư đồng ngây thơ."],
+["[1TG trong XN] Thế Tử Bệnh Kiều Và Bé Mảnh Mai Yếu Đuối Của Ảnh - Hồng Trà Thúc Thúc","Hồng Trà Thúc Thúc","Boy love","Ngôi thứ ba, Chủ thụ","Hệ thống","","","Xuyên nhanh, Cổ đại","","","Ngây thơ","Ép yêu, Niên hạ","","","42","Chưa đọc","","Thế tử và anh bé mảnh mai yếu đuối của ảnh."],
+["[AxB] Phải Ly Hôn Thôi","Cố Thanh Từ","Boy love","Chủ thụ, Ngôi thứ ba","","Hào môn, ABO","Showbiz","Hiện đại","Hề hước, Ngọt","","","Cưới trước yêu sau, Cường x Cường, AxB","Alpha","Beta","45 + 2NT","Chưa đọc","","Công Alpha rối loạn thể hiện cảm xúc x Thụ Beta táo bạo."],
+["[BG-NP] Tận Thế Cách Sinh Tồn Của Mỹ Nhân","Nhất Đà Thự Bính","Boy Girl","Ngôi thứ ba","Dị năng","Sinh tồn","","Mạt thế","H văn","","","NP","","","24","Đang đọc"],
+["[BG] Bạo Quân Nghe Thấy Tiếng Lòng Của Ta – Điền Viên Phao","Điền Viên Phao","Boy Girl","Ngôi thứ ba","Đọc tâm","Cung đình hầu tước","Cung đấu","Cổ đại, Xuyên không","Quyền mưu trẻ con","","","","","","79 + 13NT","Đang đọc"],
+["[BG] Trăng Sáng Bên Ô Cửa Sổ","Kim Dạng","Boy Girl","Ngôi thứ ba","","Đô thị","","Hiện đại","Nhẹ nhàng, Chậm rãi, Duyên trời tác hợp","Tinh anh trong ngành","Tinh anh trong ngành","Age gap, Yêu thầm","","","88 + 17NT","Đọc xong"],
+["[BG] Xuyên Thành Vị Hôn Thê Bỏ Trốn Của Tổng Tài Bá Đạo - Đằng La Vi Chi","Đằng La Chi Vi","Boy Girl","Ngôi thứ ba","","Hào môn","","Xuyên sách, Xuyên không, Hiện đại, Quay ngược thời gian","Mary Sue","Tổng tài bá đạo, Chiếm hữu cao, Con ông cháo cha","Học sinh giỏi, Ngoan ngoãn, Xinh đẹp","Ép yêu, Từ giả thành thật","","","69 + 4NT","Đọc xong"],
+["[Cao H] Sau Khi Ý Loạn Tình Mê – Thời Tế Lan","Thời Tế Lan","Boy love","Chủ thụ, Ngôi thứ ba","","Đô thị, ABO","","Hiện đại","H văn, Máo chó, Tam quan lệch lạc","","","Age gap, AxO","Alpha","Omega","21","Chưa đọc"],
+["[Chủ Công] Dân Quốc Yêu Đạo – Tô Thành Ách Nhân","Tô Thành Ách Nhân","Boy love","Ngôi thứ ba, Chủ công","Linh dị thần quái","Đô thị, Hào môn","Trừ yêu, diệt ma, bắt quái","Cận đại","","","","Kiếp trước kiếp này, Cưới trước yêu sau","","","66","Chưa đọc"],
+["[H] Tính Chất Hình Bình Hành – Hôi Diệp Tảo","Hôi Diệp Tảo","Boy love","Ngôi thứ ba","","Đô thị","","Hiện đại","H văn","","","NP, Đa ái","","","12 + 9NT","Đọc xong","","đa ái, hỗ công"],
+["[NP] Công Bốn Chơi Rất High","Xuyên Cốt Hương Khảo Áp","Boy love, Đoản / Ngắn","Chủ thụ, Ngôi thứ nhất","","Đô thị","","Hiện đại","Hề hước, NTR (Ngoại tình)","","","NP","","","10","Đọc xong"],
+["[P1] Nhóc Zombie Chỉ Muốn An Nhàn Thôi","Chỉ Y","Boy love","Chủ thụ, Ngôi thứ ba","Linh dị thần quái, Qui tắc quái đàm","Thế giới phó bản","Vượt ải","Vô hạn lưu","Chậm rãi, Kinh dị","","","Age gap","","","","Đọc xong"],
+["[P2] Nhóc Zombie Chỉ Muốn An Nhàn Thôi","Chỉ Y","Boy love","Ngôi thứ ba, Chủ thụ","Linh dị thần quái, Qui tắc quái đàm","Thế giới phó bản","Vượt ải","Vô hạn lưu","Chậm rãi, Kinh dị","","","Age gap","","","","Đọc xong"],
+S("[BG-H] Bé Chanh Siêu Chua - Thập Cửu Thúc","Đang đọc"),S("[BG-H] Khách Trọ","Đang đọc"),S("[BG-H] Rắp Tâm Chiếm Đoạt","Đang đọc"),S("[NP] Cách Beta Sinh Tồn Trong Mạt Thế","Đang đọc"),
+S("[Mục lục] Chào Mừng Đến Với Phòng Livestream Ác Mộng – Tang Ốc – Edit Adudu","Tạm dừng",5)];
+const mk=a=>{const o={id:uid()};F.forEach((f,i)=>o[f[0]]=String(a[i]??'').trim());const r=a[18];o.rt=typeof r==='number'?r:(String(r||'').match(/★/g)||[]).length;return o};
+let books=[],q='',SO={st:'',rt:'',c:'',n:'asc'},sel={},openF='g',view=null;
+/* ===== Mở rộng: toàn bộ sheet, phân loại, thêm truyện, tệp epub/pdf ===== */
+/* ===== Lưu tiến độ: trình duyệt + đám mây (db riêng tư) + file sao lưu ===== */
+let cloudState='local',CL=null,cloudOK=false,pushT=null;
+const CS={local:'● LƯU TRÊN MÁY NÀY',ok:'● ĐÃ LƯU ĐÁM MÂY',sync:'● ĐANG LƯU…',err:'● LỖI LƯU ĐÁM MÂY'};
+const csText=()=>CS[cloudState];
+function setCloud(s){cloudState=s;const el=document.getElementById('cs');if(el)el.textContent=csText();if(s==='err'&&!window._ce){window._ce=1;toast('Chưa lưu được lên đám mây, dữ liệu vẫn nằm trong trình duyệt. Hãy dùng Dữ liệu → Tải bản sao lưu.')}}
+function cloudQueue(){clearTimeout(pushT);if(CL&&cloudOK)pushT=setTimeout(cloudPush,1500)}
+async function cloudPush(){if(!CL)return;setCloud('sync');
+ try{const ch=[];for(let i=0;i<books.length;i+=40)ch.push(books.slice(i,i+40));
+  for(let i=0;i<ch.length;i++)await CL.doc('c'+i).set({json:JSON.stringify(ch[i])});
+  await CL.doc('meta').set({chunks:ch.length,count:books.length,updated:Date.now()});
+  try{localStorage.removeItem('nv_unsynced')}catch(_){}setCloud('ok')}catch(_){setCloud('err')}}
+async function cloudInit(){try{if(!window.claude)return;
+ const db=await claude.use('db'),us=await claude.use('user');if(!db||!us)return;
+ const id=await us.id();if(!id)return;
+ CL=db.collection('data/users/'+id+'/lib');setCloud('sync');
+ const m=await CL.doc('meta').get();let un=false;try{un=localStorage.getItem('nv_unsynced')==='1'}catch(_){}
+ if(m.exists&&!un){const n=m.data().chunks,a=[];for(let i=0;i<n;i++){const d=await CL.doc('c'+i).get();if(!d.exists)throw new Error('missing');a.push(...JSON.parse(d.data().json))}
+  if(a.length){books=a;books.forEach(fixBook);persist();render()}setCloud('ok')}
+ else await cloudPush();
+ cloudOK=true;try{if(localStorage.getItem('nv_unsynced')==='1')cloudPush()}catch(_){}}catch(_){setCloud('err')}}
+async function backup(){const data=JSON.stringify({v:1,books});
+ try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:'thu-vien-truyen-sao-luu.json',data});return}}catch(x){if(x&&x.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='thu-vien-truyen-sao-luu.json';document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-a=bk]'))backup()});
+document.addEventListener('change',ev=>{if(ev.target.id!=='rs')return;const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result),a=Array.isArray(j)?j:j.books;if(!Array.isArray(a))throw 0;mergeIn(a.filter(o=>o&&o.n).map(o=>({...mk([]),...o,id:o.id||uid()})));modal('');render()}catch(_){toast('File sao lưu không hợp lệ')}};r.readAsText(f)});
+const SHEET_TOTAL=391;
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const nk=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const NAMES=`[BG_H] Đêm Muộn - Lộc Linh Tử - Selnemoinguoi
+[BG_H] Ôm Lấy Em - Tiểu Tùng Thử - Selnemoinguoi
+[BG_H] Phản Chủ - Lâm Li
+[BG_H] Thượng Phong - Tuyết Tùng - Selnemoinguoi
+[BG_H] Trò Chơi Thật Lòng - Nguyên Kim - Selnemoinguoi
+[BG_H] Yết Kim Môn - Thượng Quan Thiển Tốc - Selnemoinguoi
+[BG_Tu tiên] Quỷ Bí Chi Chủ - Mực Thích Lặn Nước
+[BG-Đin] Thao Túng – Phao Phao Tảo
+[BG-Đin] Đắm Chìm – Hoè Cố
+[BG-Đin] Em Sẽ Gắng Khóc Thật Khẽ – Nhược Thuỷ Thiên Lưu
+[BG-H] Khương Đường
+[BG-H] Làm Bạn Giường Với Đối Tượng Liên Hôn
+[BG-H] Sau Khi Bị Thái Tử Phát Hiện Là Nữ Giả Nam - Nhị Đóa Hát Trà
+[BG-H] Trì Miên - La Ninh
+[BG-H] Triều Sa - Duy Vụ
+[BG-NP-BDSM] Thiên Sứ Gãy Cánh
+[BG] Chúc Ánh Trăng Ngủ Ngon – Vượng Tử A Oai
+[BG] Anh Ấy Chết Trước Khi Chia Tay – Hi Ngộ
+[BG] Biết Chăng Ngàn Dặm Sông Hoài Trăng Sáng Như Sương – Mịch Nha Tử
+[BG] Bướm Đen – Xuân Phong Lựu Hoả
+[BG] Chào Buổi Sáng - Hạ Nặc Đa Cát - Selnemoinguoi
+[BG] Chim Trong Lồng - Kỷ Anh - Selnemoinguoi
+[BG] Chủ Tiệm Lẩu Được Review Là Bạn Trai Cũ Của Tôi - Môi Miêu Bính - Selnemoinguoi
+[BG] Dao Dao Bất Tri Ý - Lê Đông Vụ - Selnemoinguoi
+[BG] Đến Florida! - Khinh Chu Dạ Du - Selnemoinguoi
+[BG] Độc Chiếm Em - Hoè Cố - Selnemoinguoi
+[BG] Gả Bừa - Cuồng Thượng Gia Cuồng - Selnemoinguoi
+[BG] Hai Người Họ – Nhật Nhật Phục Nhật Nhật
+[BG] Hình Như Bạn Trai Của Tôi Không Phải Người – Trụ Lưu Li
+[BG] Hôn Một Cái Là Ngoan – Thử Chi
+[BG] Kẹo Ngọt Kim Cương - Tô Tiền Tiền
+[BG] Làm Thư Ký Ngáo Ngơ Trong Truyện Tổng Tài Bá Đạo – Thiên Thiên Điểu
+[BG] Lên Nhầm Xe Maybach Của Người Thầm Thương – Mochi Tháng Tám
+[BG] Lục Lạc Nhỏ – Paradoxical
+[BG] Ngân Hà Tĩnh Lặng – Tây Phương Kinh Tế Học
+[BG] Nhuỵ Quang – Du Di
+[BG] Quả Chát – Tuế Kiến
+[BG] Quốc Vương Cúi Đầu - Bạch Nhật Mộng Dương - Selnemoinguoi
+[BG] Quy Tắc Yêu Đương Của Cương Thi – Thước Kiều Tây
+[BG] Quý Thứ Năm - Đào Hoà Chi - Selnemoinguoi
+[BG] Rung Động Ngày Hè – Thù Vỉ
+[BG] Sau Khi Yêu Thầm Trở Thành Sự Thật – Nhất Điều Nhan Cẩu
+[BG] Tiểu Bình An – Phát Điện Cơ
+[BG] Tiểu Chó Săn Cố Chấp Cuồng Giả Vờ Ngoan Ngoãn Trước Mặt Tôi
+[BG] Trăng Soi Bến Cảng - Vạn Lý Phong Yên
+[BG] Trẻ Khóc - Superpanda - Selnemoinguoi
+[BG] Trở Về Thời Niên Thiếu Của Sếp – Lâm Miên Miên
+[BG] Vờ Ngây Thơ - Chước Bắc Phong
+[BG] Khắc Tên Em Lên Bia Mộ Của Anh – Khúc Tiểu Khúc
+[Chủ công] Sau Khi Gả Cho Tướng Quân Tàn Tật
+[Đoản] Quyền Thần – Ám Dạ Đề Đăng
+[Đoản] Trường Dương – Ám Dạ Đề Đăng
+[BG-H] Sau Khi Bị Vả Mặt Nữ Phụ Trèo Cao Có Được Nam Chính - Miên Nhuyễn Nhuyễn
+[H_ST] Ta Mang Thai Nhãi Con Của Quyền Thần
+[H] Bản Sao Tình Nhân
+[H] Được Bờ Môi Mỹ Nhân Hầu Hạ – Chè Dâu Lười Đang Nghỉ Ngơi
+[H] Gần Đây Ký Túc Hết An Toàn Rồi
+[H] Mẹ Kế Ác Độc Quá Xinh Đẹp Phải Làm Sao Đây
+[H] Trà Sữa Của Cậu
+[H] Trai Thẳng Bị Điên Phê Cưỡng Chế Yêu - Nhan Trì
+[Kinh dị] Bảy Ngày Yêu Nguy Hiểm
+[Mục lục] Mùa Hạ Năm Thứ Bảy – Xuân Hoài Tửu Nùng - Xếp Chữ Yiang
+[Ngắn] Kẻ Bức Cung Là Mối Tình Đầu – Lưu Ly Túy Nguyệt
+[Ngắn] Lang Gia – Lục Dã Thiên Hạc
+[Ngôi 1] Phu Nhân Giả - W Tòng Tinh
+[Niên thượng] Sự Thiên Vị Tuyệt Đối - Hoang Xuyên Đại - Quantrodammy
+[NP_ST] Ngu Ngốc Vai Ác Luôn Bị Biến Thái Thôi Miên
+[NP] Bạo Quân - Dung Hằng
+[NP] Có Một Dị Tộc Giữa Các Cậu
+[NP] Mỹ Nhân Ngốc Nghếch Hôm Nay Cũng Đang Cố Gắng Sinh Tồn
+[NP] Người Thứ Ba Mờ Nhạt - W Tòng Tinh
+[NP] Tận Thế Dẫn Đường
+[NP] Xinh Đẹp Tiểu Tham Tiền Bị Bắt Vạn Nhân Mê
+[NTR] Phóng Túng
+[ST H] Làm Người Qua Đường Xinh Đẹp Trong Tiểu Thuyết
+[ST] Bản Sonnet Dành Tặng Rồng - Nhiễm Nhĩ
+[ST] Hiện Trường Lật Xe Của Tình Yêu Qua Mạng
+[ST] Hoại Chủng - Hỏa Phong L`.split('\n').map(n=>n.trim()).filter(Boolean);
+NAMES.forEach(n=>SEED.push(S(n,'')));
+const NAMES2=`[ST] Khách Làng Chơi - Khuẩn Lý Hữu Độc
+[ST] Mê Muội - Thiếu Niên Cung
+[ST] Một Ngày Ba Bữa - Nhất Đại Bôi Toan Nãi
+[ST] Ngẫu Hứng Phát Huy - Lâm Tát
+[ST] Phong Trần - Hỏa Phong L
+[ST] Phượng Hoàng Vu Phi - Nhân Một Chi Sâm
+[ST] Trầm Mặc - Nhất Đại Bôi Toan Nãi
+[STHNP_Chưa FULL] Ngoan Sẽ Được Thương
+[STNP] Đông Cung Tường - Hỏa Phong L
+[STNP] Sở Hữu Của Nhà Họ Nguyễn - Hỏa Phong L
+[VHL_BG] Trò Chơi Chết Chóc - Tòng 0
+[VHL] Ai Dạy Các Người Kéo Chân Sau Như Thế Hả - Phi Sắc Thế Gia
+[VHL] Ngủ Dậy Một Giấc, Game Yêu Đương Đã Biến Thành Game Kinh Dị - Phù Tô Dữ Liễu Diệp
+[VHL] Trong Show Tống Nghệ Kinh Dị Debut Vị Trí Center
+[VHL] Trốn Thoát Khỏi Thư Viện – Điệp Chi Linh
+[Xuyên không] Ba Năm Ấy Tôi Mang Đồ Nữ Đi Học
+[Xuyên nhanh] Cầu Xin Các Người Cho Con Đường Sống – Tiểu Miêu Bất Ái Khiếu
+[Xuyên nhanh] Dậy Đi, Đừng Mơ Nữa P1
+[Xuyên nhanh] Dậy Đi, Đừng Mơ Nữa P2
+[Xuyên nhanh] Luôn Có Tình Địch Muốn Công Lược Ta
+[Xuyên nhanh] Nam Phụ Luôn Nhận Được Kịch Bản Si Tình - Chúc Lân
+[Xuyên sách] Alpha Mạnh Mẽ Bỗng Nhiên Đột Phát Hội Chứng Hóa Cún - Tuyên Lê
+[Xuyên sách] Bản Năng Sinh Tồn Chết Tiệt Này - P1
+[Xuyên sách] Bản Năng Sinh Tồn Chết Tiệt Này - P2
+[Xuyên sách] Bị Bắt Trở Thành Mục Tiêu Số Một Của Nhân Vật Phản Diện
+[Xuyên sách] Hướng Dẫn Dưỡng Thai Của Thỏ Trắng Tiên Tôn
+[Xuyên sách] Khi Độc Giả Cùng Tác Giả Đồng Thời Xuyên Vào Sách - Chỉ Y
+[Xuyên sách] Không Được Ngấp Nghé Hệ Thống Xinh Đẹp - Ôn Tuyền Bổn Đản
+[Xuyên sách] Ký Sự Sinh Tồn Ở Cung Đình
+[Xuyên sách] Nam Phụ Độc Ác Online Nuôi Con - Dữu Tử Miêu
+[Xuyên sách] Ngư Sủng Trong Lòng Bàn Tay Bạo Quân Tàn Tật
+[Xuyên sách] Nhân Vật Phản Diện Chỉ Muốn Học Tập - Chước Đường
+[Xuyên sách] Nhất Định Phải Tiêu Hết Tiền Của Nhân Vật Phản Diện Trước Khi Hắn Phá Sản
+[Xuyên sách] Sau Khi Chiến Thần Tàn Tật Làm Thiếp Cho Ta
+[Xuyên sách] Sau Khi Thiếu Gia Giả Thức Tỉnh Cùng Vai Ác Cưới Trước Yêu Sau
+[Xuyên sách] Sau Khi Xuyên Thành Pháo Hôi, Tôi Lại Nổi Tiếng Lần Nữa!
+[Xuyên sách] Vừa Tỉnh Dậy Tôi Đã Trở Thành Một Đứa Lẳng Lơ Đê Tiện
+[Xuyên sách] Xuyên Thành Tiểu Tình Nhân Của Tổng Tài Phản Diện
+[Xuyên sách] Xuyên Thư Cùng Nam Nhị Mỹ Cường Thảm He
+[Xuyên_Sống lại] Sau Khi Sống Lại, Thừa Tướng Chỉ Muốn Buông Thả – Vân Phi Tà
+Bá Tổng Pháo Hôi Không Có Ham Muốn Trần Tục – Trường Dã Mạn Mạn – Chan
+Bản Sắc – Bạch Giới Tử
+Bảo Bối Trong Tim
+Bé Câm Nhỏ Bị Ông Xã Phản Diện Đọc Tâm Sau Nằm Thắng
+Cá Muối Cứu Thế - Mèo Đầu Sắt
+Cặn Bã Phong Kiến - Hoa Quyển
+Cậu Ấy Tốt Thật - Hải Để Kiến Nguyệt
+Chào Mừng Đến Với Phòng Livestream Ác Mộng – Tang Ốc – Edit Adudu
+Cháy Rực - Bạch Giới Tử
+Chồng Tôi Siêu Giàu!! - Tấc Tấc Đại Vương - Edit Dtdt
+Chúc Mừng Ngài Thoát Chết Thành Công - Tang Ốc
+Chung Tình - Khinh Khinh Hữu Nhất Cá Oản
+Cuộc Sống Nuôi Dạy Trẻ Của Tay Xăm Trổ Và Trai Ưu Tú – Trà Lậu
+Cường Bách - Chỉ Xuyên
+Đại Sư Huynh Nhà Người Ta Đều Như Vậy À_ - Nhất Tùng Âm
+Điện Hạ Xin Ta Đừng Ngủm – Trạch Đạt
+Đồ Ngốc
+Đồng Tước Tỏa Kim Thoa - Thế Vị Chử Trà
+Đừng Động Vào Bạn Cùng Bàn Của Tôi
+Gian Thần Có Chết Cũng Không Hối Lỗi
+Hai Hoàng Đế Yêu Nhau Thế Nào - Bỉ Tạp Bỉ
+Họa Sinh - Luyến Trường An
+Hôm Nay Thủ Phụ Đã Keo Kiệt Chưa – Trượng Mã
+Hôm Nay Thừa Tướng Cũng Muốn Đập Đầu Vào Cột
+Huấn Luyện Viên Kim Bài – Điệp Chi Linh – Chan
+Hướng Dẫn Sinh Tồn Của Thái Y Hắc Liên Hoa
+Làm Bệ Hạ Khó Lắm – Tống Chiêu Chiêu
+Làm Một Thanh Niên Hiểu Chuyện
+Làm Thế Nào Để Tránh Xa Nam Chính Vạn Người Mê
+Liệt Sáp - Hỏa Phong L
+Lòng Tham Không Đáy
+Mau Mở Chân Ra - Tây Hồng Thị Đỗi Phiên Gia
+Một Mình Ta Mỹ Lệ - Nhất Tùng Âm
+Muốn Ly Hôn Không Có Cửa Đâu - Nãi Trà Quý
+Mưa Nhỏ Lành Lạnh
+Nam Chính Ở Rể Ra Tay Với Tôi
+Nam Thiếp Của Cặp Chồng Chồng Nhà Họ Lục
+Nằm Vùng – Quá Khích Đích Mã
+Ngày Nào Cũng Tìm Cách Thất Nghiệp - Phì Phì Dữ Ngư
+Ngôi Vị Hoàng Đế Nhất Định Phải Là Của Ta Sao
+Người Chồng Bị Chơi Hư
+Nhà Tiên Tri Được Chọn - Mộc Xích Tố
+Nhưng Hắn Đẹp Mà – Bạch Cô Sinh
+Ôm Lấy Ánh Trăng
+P1 Trò Chơi Sinh Tồn Trong Phòng Ngủ Nữ Sinh
+P2 Trò Chơi Sinh Tồn Trong Phòng Ngủ Nữ Sinh
+Pháo Hôi Phật Hệ Bị Ép Cứu Rỗi Phản Diện Điên Loạn
+Pháo Hôi Sống Lại Khi Đã End Truyện – Yêu Điềm Di
+Phong Nguyệt Vô Tình Đạo
+Phu Phu Song Tính - Viễn Thượng Bạch Vân Gian
+Quá Mức Si Mê (Phần Vi) – Không Tìm Được Truyện Sẽ Phát Điên
+Quy Luật Tình Yêu
+Quý Thương - Hề Thanh - Edit Minh Du
+Sao Tôi Có Thể Thích Cậu Ta Được – Mặc Tây Kha
+Sau Khi Thiếu Gia Giả Về Thôn – Hỉ Thủy Mộc - Cá Voi Phương Đông
+Sau Khi Tiếng Lòng Người Qua Đường Giáp Bị Tiết Lộ Được Cả Nhà Vai Ác Đoàn Sủng
+Song A, Nhưng Lại Sinh Bốn Đứa Con – Phác Tả Hữu – Chan
+Ta Trở Thành Anh Trai Của Nữ Chính Ngược Văn - Lưu Cẩu Hoa - Hồ Ly Thuần Khiết
+Tay Bắn Tỉa Ở Sarajevo – Giang Đình
+Tên Omega Này Vừa Ngọt Vừa Ngông
+Thái Tử Thiên Thu Vạn Tái - Lý Ôn Tửu
+Tháng Ngày Tôi Ngụy Trang Npc Trong Trò Chơi Giải Mã - Thanh Trúc Diệp - Edit Gánh Rượu Hoa
+Thần Thật Là Yếu Đuối – Mã Hộ Tử Quân
+Thi Thể Nói Mơ - Dương Tố
+Thụ Thế Thân Thức Tỉnh Rồi
+Thủy Thanh Tích Tích
+Thử Xem – Mộc Chi Hướng Bắc
+Tích Tụ – Trì Tổng Tra
+Tiệm Hoành Thánh Số 444 - Cửu Tiêu
+Tiên Sinh – Luyến Trường An
+Tình Yêu Đến Rồi - Mưa Mùa Hạ - Bbtiu4
+Toàn Thế Giới Đều Là Thần Trợ Công
+Tô Tâm Đường - Dư Trình
+Tôi Là Kẻ Vô Dụng Làm Nền Cho Anh Trai Xuyên Không Mưu Quyền
+Tôi Là Thằng Em Kế Độc Ác Của Nhân Vật Chính - W Tòng Tinh
+Tôi Phong Thần Trong Trò Chơi Vô Hạn - Hồ Ngư Lạt Tiêu
+Tổng Tài Bá Đạo Xuyên Thành Chồng Bị Bỏ Rơi
+Trò Chơi Thử Lòng - Hoàng Đồng Tả Luân - Mặc Thủy
+Trộm Sữa Uống
+Trùng Sinh Thành Bé Chíp Trong Tay Tiên Tôn
+Trường Nam Sinh Quý Tộc
+Tui Không Có Bị Điên - Trùng Áp Tiểu Trình Trình
+Vào Đại Học Thật Sự Được Phát Người Yêu
+Vi Phu Ốm Yếu Bệnh Tật
+Vị Tứ Sư Đệ Thường Thường Chả Có Gì Lạ - W Tòng Tinh
+Vợ Vợ Ơi - Đông Độ Nhật
+Vu Thanh
+Vụng Trộm Với Huynh Tẩu - Tiểu Nùng Kinh Tế
+Vương Gia Giả Mạo – Công Tử Vu Ca
+Xuyên Không Thành Vợ Yêu Bỏ Trốn Của Nhiếp Chính Vương – Nhược Tinh Nhược Thần
+Xuyên Thành Nam Phi Của Bạo Quân
+Xuyên Thành Nghề Nghiệp Sư Tôn Có Độ Nguy Hiểm Cao
+Xuyên Thành Pháo Hôi Trà Xanh Tôi Hốt Luôn Thụ Chính
+SAU KHI PHẢN DIỆN MẤT HẾT TU VI – NHẤT TÙNG ÂM
+Chẳng màng - Hoa Quyển
+Tiên sinh đến từ 1930 – Bạch Vân Thi
+Xiềng xích yêu thương
+Mấy Người Có Thể Đổi Bạch Nguyệt Quang Được Không
+Nam minh tinh x Giáo sư
+Nhật kí sinh tồn của giảng viên đại học – Llosa
+Hoảng Sợ – Tiểu Tiêu
+Gắn kết hệ thống tình yêu cùng Hoàng đế khai quốc - YuuHibariGen2
+Thân Biên (Nhân Quỷ) (Bộ 2) – Miêu Oa
+Tử bất ngữ quái lực loạn thần (Bộ 1) – Miêu Oa
+Kim Phong Ngoc Lo - Moc He Nuong
+Vụ bê bối khờ dại
+Ngủ đông ngày hè
+Mưu sát hoàng hôn
+SAU KHI KẾT HÔN CHỚP NHOÁNG VỚI BÁC SĨ TỪ
+Chờ em hủy hôn rất lâu rồi – Tam Thiên Phong Tuyết
+Rot and philistine
+Sau Khi Toàn Cầu Tiến Hóa
+Bánh Su Kem – Lương Lương Sinh
+Sau Khi Tôi Chết Trúc Mã Trở Thành Daddy
+Sau ly hôn có tin mừng
+Adrian – Diệp Giang Khúc
+Đại Bảo Bối – Hà Thư
+Sau khi sống lại, thừa tướng chỉ muốn buông thả – Vân Phi Tà
+Tây Bắc Có Căn Nhà Nhỏ - HÒA HOA
+SUỐT MỘT MÙA HẠ - TRỮ TÌNH THẢO
+MẬT THẤT THẺ BÀI - Điệp Chi Linh (edited by Chuột)
+Cả trường trung học đều biết bạn trai tôi - Vạn Mộc Trạch
+Ngày Tàn - Shirley
+Qua Ngot Nam Thang - Mach Ngon Xuyen
+Cấm tà thần giả dạng nhân loại
+Hôm nay có hỷ
+Sống trong giấc mơ ngủ mãi không tỉnh là trải nghiệm như thế nào
+Da thịt vấn vương
+Đóa hồng khu bốn
+Lửa cháy khó tắt
+Âm thầm si mê
+Nam nhân gả cho bạo quân
+Tôi giả mù hắn giả què
+Trò chơi truy đuổi
+Sậu lạc
+Biển khát
+Xuyên nhanh chi phương thức vả mặt chính xác
+Danh gia vọng tộc và mỹ nhân sườn xám
+Chim sẻ nhà nhị gia thành tinh rồi
+Mười hai ngày tuyết rơi trên bán đảo
+Sau khi sống lại cũng vẫn gả vào nhà giàu
+Bác sĩ Thẩm mang theo cún Samoyed gả cho ông xã làm trong cơ quan nhà nước
+Cồn cát trăng non
+Cẩm nang sinh tồn sau khi tái sinh của Hầu gia
+Sau khi sống lại tôi trở thành Omega thiên mệnh của chú tra công
+Hôm nay cũng muốn cùng sư tôn linh tu
+Kiệt ngạo khó thuần (H văn)
+CHÀNG QUỶ CỦA BÁC SĨ - BẮC DÃ
+Có vị giai nhân
+Sai Lệch – Khốn Tải
+Tự nguyện cắn câu – Tây Tây Đặc
+Không Yêu Đương Trong Thế Giới Chết Chóc
+Khi Bé Mít Ước Bị Kéo Vào Livestream Tử Thần - Q2
+Khi Bé Mít Ước Bị Kéo Vào Livestream Tử Thần - Q1
+Một kẻ qua đường lại lỡ mang thai con của Tà Thần
+Sa Vào Dung Mạo Người - Nhị Lưỡng Nhục
+Trùng Sinh Với Chồng Cũ Cuồng Cố Chấp
+Sau khi phân hóa thành A tôi cùng Alpha mình thích thầm nhiều năm ở bên nhau
+Hai vị thiếu gia kiên trì liên hôn
+Omega đó là một tiểu tinh tinh vô song
+Mỹ nhân B nhưng là 1 của cấp trên A - Cô Bạch Mộc
+CẬY THẾ BẮT NẠT ANH
+CHỒNG NUÔI TỪ BÉ CỦA NHÓC CÂM
+CON ĐƯỜNG MANG THAI CỦA BÉ THƯ
+GƯƠNG VỠ NĂM NĂM LÀNH LẠI RA SAO
+HÒN ĐẢO
+KHÔNG VẸN TRÒN
+LẦN ĐẦU NHẬN ĐƯỢC ÂN SỦNG
+QUỶ TRONG GƯƠNG VÀ NGƯỜI TRONG LÒNG
+SAU KHI TRÙNG SINH NGÀY NGÀY NGHĨ KẾ ĐƯA CHỒNG VỀ NHÀ
+TÂM THIÊU
+TÙ VỚI BIỂN SÂU
+YÊU MỘT NGƯỜI KHÔNG VỀ NHÀ
+Một Tên Bệnh Thần Kinh Nói Yêu Tôi – Tín Độ
+CHẲNG CHÁY HẾT
+Tình yêu không danh phận – Yêu Điềm Di
+Con tim rạo rực
+Nguyện lấy giang sơn làm sính lễ
+Bến Trăng - Hỷ Phúc
+Nghe nói cậu chỉ xem tôi là bạn
+Vương Bất Kiến Vương – Điệp Chi Linh – Chan
+Có người thầm mến pháp y Cố – Phàm Phạm-er – Chan
+Là Thiên Sư Cũng Là Pháp Y – Đông Qua Bất Lượng Tây Qua Lượng – Chan
+Vị Pháp Y Này Có Chút Lạnh – Phàm Phạm-er – Chan
+Thực tập sinh pháp y – Phàm Phạm-er – Chan
+Beta không thể bị đánh dấu thì phải làm sao – Bất Kiến Tiên Tung – Chan
+Sau Khi Gả Cho Lão Đại Người Thực Vật Nhà Giàu – Trường Dã Mạn Mạn – Chan
+Sau Đêm Không Về Nhà Cùng Trai Lạ – Bất Kiến Tiên Tung – Chan
+Sau khi O Giả Beta Bị Hotboy Trường Phát Hiện – Kim Hải – Chan
+Cừu Nhỏ Cừu Nhỏ Mấy Giờ Rồi – Yểu Yểu Nhất Ngôn – Chan
+Xem Mắt Gặp Phải Cậu Của Kẻ Thù Không Đội Trời Chung
+Thành Nghiện
+Chúng Ta Không Phải Chia Tay Sao
+Trợ Lý Hứa Luôn Giả Vờ Không Quen Biết Tôi
+Bàn Hạ Tình Yêu
+Nhìn Thấy Âm Thanh
+Ám Dục Hoành Lưu – Thán Cựu Thời
+Sự Thân Mật Hài Hòa – Phấn Hòa
+Thư Tình Second-Hand – Hàn Thục
+Nông Trường Lưng Chừng Núi – Hôi Cốc
+Lối Ăn Nói Cục Súc – Âm Bạo Đạn
+Alytus – Thanh Y Bàng Bàng
+Kỳ Nghỉ Hoang Đường – Tần Tam Kiến
+Tailhook – Larivegauche
+Đáp Xuống Từ Độ Cao Mười Nghìn Mét – Larivegauche
+Vodka Và Mandheling – Vu Đao Sao
+Mã QR Năng Lượng Cao - Thanh Sắc Vũ Dực
+Đã kết hôn, đừng làm phiền
+Tôi là bao cao su ngoại cỡ
+Cô ấy bắt tôi hoàn lương
+Chồng sói
+Bẫy quỷ
+Dư sinh
+Thân phận số 019
+Bát bảo trang
+Thần linh không cho tôi yêu đương
+Sau khi bị tên nhã nhặn bại hoại coi trọng
+Xin Đừng Quấy Nhiễu Tà Thần - Ô Lung Bạch Đào
+Oan gia ngõ hẹp
+Tôi Trở Lại Thời Trung Học Của Ba Mình! - Tam Thiên Phong Tuyết
+Nông Trường Kỳ Ảo - Tây Tử Tự & Động Lười (dịch)
+Tập hung Tây Bắc hoang - Bạch Vân Thi Thi Thi - Editor Nhà Lá
+Người 2D ông trùm nuôi ba năm chạy rồi - Sơn Dữu Tử - Editor An
+Chờ cậu chuyển trường đã lâu - Tam Thiên Phong Tuyết - Editor Quýt Quằn Quại
+Nghiêm Cấm Bịa Đặt Tin Đồn - Xuân Ý Hạ - Edit An Hạ
+Hiệu Ứng Ăn Khớp - Không Cúc
+Đừng học tiến sĩ, sẽ hết độc thân - Llosa - Edit Dờ
+Tiểu Phúc Tấn - Bán Duyên Tu Đạo - Edit Dờ
+Phố Phường – Lưu Thủy Thủy – Edit Dờ
+BHTT - Tỏ tình xong tôi lộ thân phận - Kiến Kình Lạc
+BHTT - Lĩnh Chi Hoa - Nê Mộ Ngọc
+Bức Họa Múa Rối Xương (Bộ 4 Tập) - Tây Tử Tự
+Dư Vị Bờ Môi – Nốt ruồi bên đầu gối trái - Edit Aan
+Cuộc sống thường nhật của con nuôi nhà giàu sống lại - Hoàng Đồng Tả Luân - Mặc Thủy
+Sếp Vương Không Muốn Hẹo - Mặc Thủy
+Người đẹp sợ xã hội và Anh chồng lính cứu hỏa
+Sao Hôm Nam Tây Tạng – Cảnh Phong
+Semantic Error Lỗi Logic (Tập 1_2) - J. Soori & Bụi (dịch)
+Vô song – Mộng Khê Thạch
+[Trọng sinh] Sau Khi Nhân Vật Chính Bị Cướp Vận Khí - kazuha22
+Mùa hạ năm thứ bảy – Xuân Hoài Tửu Nùng - Xếp chữ Yiang
+[3P_H] Gấp Đôi Luân Hãm
+Chồng của tôi là bạo quân
+[Chuafull] KHÁCH SẠN TỬ VONG (mỹ cường) - ryouyellow
+Tình đầu đến muộn - Hữu Thời Cật Trà - quytquanquai
+[BG_H_VHL] Trò Chơi Sinh Tồn Sắc Tình (PB1 - PB10) - Leyenhuong
+Lắng nghe anh nói yêu em - sap_traicay
+[EABOCAOH] Hoa Hồng Ủ Rượu
+Đại tiểu thư
+Ánh trăng
+Tuyến thể ngủ say
+Câu chuyện kể về hồn ma đi dự hôn lễ của bạn trai cũ
+Thụ chính bạch liên hoa OOC rồi
+Bệ hạ, nhận mệnh đi – Ngũ Sắc Long Chương
+Rượu Chàng Tiên – Tiêu Đường Đông Qua`.split('\n').map(n=>n.trim()).filter(Boolean);
+NAMES2.forEach(n=>SEED.push(S(n,'')));
+
+let tab='lib',cq='',cf='todo',cid=null,pend=[],FILES=[];
+const CF=['g','v','h','b','l','t','x','r'];
+const uncls=b=>!CF.some(k=>b[k]);
+const srt=()=>[...books].sort((a,b)=>title(a).localeCompare(title(b),'vi'));
+const PK=[['g','Thể loại'],['v','Thị giác tác phẩm'],['h','Huyền huyễn'],['b','Bối cảnh thế giới'],['l','Xoay quanh lĩnh vực'],['t','Thời không'],['x','Xu hướng'],['r','Mối quan hệ']];
+const DEF={g:['Boy love','Boy Girl','Girl love','Đoản / Ngắn'],v:['Ngôi thứ nhất','Ngôi thứ ba','Chủ thụ','Chủ công'],h:['Hệ thống','Dị năng','Linh dị thần quái'],b:['Đô thị','Hào môn','Cung đình hầu tước','ABO'],t:['Hiện đại','Cổ đại','Xuyên không','Mạt thế'],x:['H văn','Hề hước','Ngọt','Ngược'],r:['NP','Age gap','Ép yêu','Cưới trước yêu sau']};
+const TRAIT=['Acc clone','Chiếm hữu cao','Chúa hề','Con ông cháu cha','Đin khùm','Học sinh giỏi','Học sinh dở','Dịu dàng','Đẹp - Mạnh - Thảm','Lười','Nghiện sự nghiệp','Mê tiền','Ốm yếu','Ngốc nghếch','Lụy tình','Nô lệ tư bản','Tư bản','Tinh anh trong ngành','Thiên tài','Trẻ trâu','Yang hồ','Vạn nhân mê','Ngoan ngoãn','Xinh đẹp','Tổng tài bá đạo','Tàn nhẫn','Thủ đoạn','Độc ác','Tỏa nắng','Xù lông','Giữ mình trong sạch','Bệnh tâm lý','Nhược','Damdang','Lạnh lùng','Độc miệng','Quyến rũ','Biến thái','Chả ngán ai','Mặc kệ sự đời','Trầm ổn','Lý trí','Từng có người trong lòng','Phóng khoáng','Lưu manh','Thê nô','Trung khuyển','Tsundere','Trong nóng ngoài lạnh','Trong lạnh ngoài nóng','Điềm tĩnh','U ám','Zô tri','Tâm cơ','Ngây thơ','Kỷ luật cao'];
+const GENDER=['Bình thường','Lính gác','Dẫn đường','Song tính','Alpha','Omega','Beta','Enigma','Nhân thú'];
+const TAX={g:['Boy love','Boy girl','Đoản / Ngắn'],v:['Chủ công','Chủ thụ','Ngôi thứ nhất','Ngôi thứ ba'],h:['Dị năng','Linh dị thần quái','Quy tắc quái đàm','Tu tiên','Thần tiên yêu quái','Hệ thống','Linh hồn','Đọc tâm'],b:['Cung đình hầu tước','Quân đội','Đô thị','Giang hồ','Học đường','Hào môn','Chiến tranh','Nông thôn','Sinh tồn','Thế giới phó bản','Thương trường','Nhân thú','ABO','Lính gác dẫn đường','Sinh con'],l:['Ẩm thực','Du lịch','Esport','Học tập','Livestream','Ngành Hàng không','Nuôi con','Phá án','Showbiz','Phong thủy - Tâm linh','Y tế','Thể thao','Công sở','Cung đấu','Chính trị','Tham mưu - Tác chiến','Trừ yêu / diệt ma / bắt quái','Đời thường','Vượt ải'],t:['Hiện đại','Cổ đại','Cận đại - Dân quốc','Mạt thế','Trùng sinh','Xuyên sách','Xuyên không','Xuyên nhanh','Vô hạn lưu','Quay ngược thời gian','Các dòng thời gian đan xen','Kiếp trước kiếp này'],x:['Báo thù','Thăng cấp','H văn','Thịt vụn','NTR (ngoại tình)','Rape (cưỡng hiếp)','Tam quan lệch lạc','Máo chó','Giả chết','Vả mặt','Quyền mưu người lớn','Quyền mưu trẻ con','Nhẹ nhàng','Ngọt - Sủng','Chậm rãi','Hề hước','Kinh dị','Đường trộn thủy tinh','Duyên trời tác hợp','Tình hữu độc chung','Mary Sue','Age gap','Size gap'],r:['Bạn chịch','Bạn cùng phòng','Bao nuôi','BDSM','Cưới trước yêu sau','Cứu rỗi','Gả thay','Gương vỡ lại lành','Gương vỡ không lành','Ép yêu','Giam cầm','Hợp đồng','Kẻ thù','Kiếp trước kiếp này','Thế thân','Nuôi từ bé','Vừa gặp đã yêu','Lâu ngày sinh tình','Trúc mã trúc mã','Thanh mai trúc mã','Yêu thầm','Yêu qua mạng','Từ giả thành thật','Niên hạ','Niên thượng','Thầy trò / Sư đồ','NP','Đa ái','Xứng đôi vừa lứa','Lợi dụng lẫn nhau','Hoan hỉ oan gia','Quân thần','Anh em kế','Cường x Cường','Thu hút lẫn nhau'],top:TRAIT,bot:TRAIT,s1:GENDER,s2:GENDER};
+Object.values(TAX).flat().forEach(v=>{CAN[v.toLowerCase()]=CAN[v.toLowerCase()]||v});
+const FLD=['g','v','h','b','l','t','x','r','top','bot','s1','s2'];
+const ALIAS={'qui tắc quái đàm':'Quy tắc quái đàm','cận đại':'Cận đại - Dân quốc','ngọt':'Ngọt - Sủng','con ông cháo cha':'Con ông cháu cha'};
+function fixBook(b){const mv=[];FLD.forEach(k=>{if(b[k]==null)return;const out=[];
+ sp(String(b[k]).replace(/trừ yêu, ?diệt ma, ?bắt quái/gi,'Trừ yêu / diệt ma / bắt quái')).forEach(raw=>{const v=nz(ALIAS[raw.toLowerCase()]||raw);
+  if(!TAX[k].includes(v)){const o=FLD.slice(0,8).filter(f=>f!==k&&TAX[f].includes(v));if(o.length===1){mv.push([o[0],v]);return}}
+  out.push(v)});b[k]=[...new Set(out)].join(', ')});
+ mv.forEach(([f,v])=>{const c=sp(b[f]).map(nz);if(!c.includes(v)){c.push(v);b[f]=c.join(', ')}})}
+const SG=[[/bg/i,'g','Boy Girl'],[/đoản|ngắn/i,'g','Đoản / Ngắn'],[/(^|[^a-zđ])h([^a-zđ]|$)|cao h/i,'x','H văn'],[/np/i,'r','NP'],[/ngôi 1/i,'v','Ngôi thứ nhất'],[/chủ công/i,'v','Chủ công'],[/chủ thụ/i,'v','Chủ thụ'],[/kinh dị/i,'x','Kinh dị'],[/tu tiên/i,'h','Tu tiên'],[/niên thượng/i,'r','Niên thượng']];
+
+/* --- lưu tệp bằng IndexedDB --- */
+const DB=()=>new Promise((ok,no)=>{const r=indexedDB.open('nv_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(m,fn)=>{const d=await DB();return new Promise((ok,no)=>{const t=d.transaction('f',m),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+const fOf=id=>FILES.filter(f=>f.bookId===id);
+const sz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function fLoad(){try{const a=await tx('readonly',s=>s.getAll());FILES=(a||[]).map(({blob,...m})=>m);render()}catch(_){}}
+async function addFiles(id,list){let n=0;for(const f of list){if(!/\.(epub|pdf)$/i.test(f.name))continue;const r={id:uid(),bookId:id,name:f.name,size:f.size,blob:f};try{await tx('readwrite',s=>s.put(r));FILES.push({id:r.id,bookId:id,name:r.name,size:r.size});n++}catch(_){toast('Không lưu được tệp: '+f.name)}}return n}
+async function fDelete(id){try{await tx('readwrite',s=>s.delete(id))}catch(_){}FILES=FILES.filter(f=>f.id!==id)}
+async function fOpen(id){const m=FILES.find(f=>f.id===id);if(!m)return;
+ if(!/\.pdf$/i.test(m.name)){toast('EPUB chưa đọc trực tiếp được trong trang, hãy bấm Tải xuống để mở bằng app đọc sách');return}
+ const r=await tx('readonly',s=>s.get(id));const u=URL.createObjectURL(new Blob([r.blob],{type:'application/pdf'}));
+ modal(`<section class="box"><div class="hd"><span>${e(m.name)}</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd"><iframe class="pdf" src="${u}" title="PDF"></iframe></div><div class="ft"><button class="btn" data-a="fdl" data-v="${id}">Tải xuống</button></div></section>`)}
+async function fDl(id){const m=FILES.find(f=>f.id===id);if(!m)return;const r=await tx('readonly',s=>s.get(id));
+ try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:m.name,data:r.blob});return}}catch(x){if(x&&x.code==='declined')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=m.name;document.body.appendChild(a);a.click();a.remove()}
+const tk=s=>nk(s).split(' ').filter(Boolean);
+function match(fn){const A=new Set(tk(fn.replace(/\.[^.]+$/,'')));let best=null,bs=0;
+ books.forEach(b=>{const t=title(b),s=Math.max(...[t,t.split(/\s[-–—]\s/)[0]].map(x=>{const B=tk(x);if(!B.length)return 0;const i=B.filter(w=>A.has(w)).length;return i/B.length*.8+i/Math.max(A.size,1)*.2}));if(s>bs){bs=s;best=b}});
+ return bs>=.75?best.id:''}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+const refresh=()=>{render();if(document.getElementById('md').classList.contains('show')&&view!=null&&books[view])detail(view)};
+
+/* --- gộp dữ liệu nhập từ sheet --- */
+function mergeIn(out){const m=new Map(books.map(b=>[nk(b.n),b]));let add=0,upd=0;
+ out.forEach(o=>{fixBook(o);const x=m.get(nk(o.n));if(x){Object.keys(o).forEach(k=>{if(k!=='id'&&o[k])x[k]=o[k]});upd++}else{books.push(o);m.set(nk(o.n),o);add++}});
+ save();toast(`Thêm ${add} truyện mới, cập nhật ${upd} truyện`)}
+
+/* --- giao diện --- */
+const fileRow=f=>`<div class="fr"><span class="tg">${e(f.name.split('.').pop().toUpperCase())}</span><span class="fn">${e(f.name)}</span><span class="lbl">${sz(f.size)}</span><button class="btn" data-a="fopen" data-v="${f.id}">Mở</button><button class="btn" data-a="fdl" data-v="${f.id}">Tải xuống</button><button class="btn" data-a="fdel" data-v="${f.id}" aria-label="Xóa tệp">${ic('trash')}</button></div>`;
+const fileBox=b=>`<section class="box"><div class="hd"><span>SEC-FILE / Tệp truyện</span><span>${fOf(b.id).length} tệp</span></div><div class="bd dl">${fOf(b.id).map(fileRow).join('')||'<span class="note">Chưa có tệp epub / pdf.</span>'}<label class="btn" style="justify-self:start">${ic('plus')}Tải lên epub / pdf<input type="file" id="df" multiple accept=".epub,.pdf" hidden></label></div></section>`;
+function pk(k,label,cur){const c=sp(cur).map(nz),o=[...new Set([...(TAX[k]||[]).map(nz),...c])];
+ return `<div class="w pk" data-k="${k}"><div class="lbl">${label}</div><div class="chips">${o.map(v=>`<span class="chip-ed"><button type="button" class="chip ${c.includes(v)?'on':''}" data-a="pkt" data-v="${e(v)}">${e(v)}</button><button type="button" class="chip-act" data-a="pke" data-k="${k}" data-v="${e(v)}" title="Đổi tên tag">${ic('edit')}</button><button type="button" class="chip-act del" data-a="pkd" data-k="${k}" data-v="${e(v)}" title="Xóa tag">${ic('x')}</button></span>`).join('')}</div><input class="in" data-a="pkn" placeholder="+ Giá trị mới, bấm Enter" style="margin-top:6px;width:100%"><input type="hidden" name="${k}" value="${e(c.join(', '))}"></div>`}
+function editor(b,mode){const m=mode==='add';
+ return `<div class="ed" data-id="${b.id||''}" data-mode="${mode}"><div class="form">
+ <label class="w">Tên truyện${m?' (nên đặt nhãn đầu tên, vd: [BG] Tên truyện – Tác giả)':''}<input class="in" name="n" value="${e(b.n)}"></label>
+ <label>Tác giả<input class="in" name="a" value="${e(b.a)}"></label><label>Số chương<input class="in" name="c" value="${e(b.c)}" placeholder="vd: 45 + 2NT"></label>
+ ${PK.map(p=>pk(p[0],p[1],b[p[0]])).join('')}
+ ${pk('top','Thiết lập nhân vật · TOP / BRO',b.top)}${pk('bot','Thiết lập nhân vật · BOT / SIS',b.bot)}
+ ${pk('s1','Giới tính · TOP / BRO',b.s1)}${pk('s2','Giới tính · BOT / SIS',b.s2)}
+ <label>Trạng thái đọc<select class="in" name="st">${ST.map(s=>`<option${(b.st||ST[0])===s?' selected':''}>${s}</option>`).join('')}</select></label>
+ <label>Đánh giá<select class="in" name="rt">${[0,1,2,3,4,5].map(i=>`<option value="${i}"${b.rt===i?' selected':''}>${i?'★'.repeat(i):'Chưa chấm'}</option>`).join('')}</select></label>
+ <label>Link truyện<input class="in" type="url" name="m" value="${e(b.m)}" placeholder="https://..."></label>
+ <label class="w">Ghi chú<textarea class="in" name="note" style="min-height:70px">${e(b.note)}</textarea></label>
+ </div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-a="sv" data-go="${mode==='cls'?1:0}">${ic('check')}${m?'Thêm truyện':mode==='cls'?'Lưu & truyện kế tiếp':'Lưu'}</button>${mode==='cls'?`<button class="btn" data-a="sv" data-go="0">Chỉ lưu</button><button class="btn" data-a="sg">Gợi ý từ nhãn tên</button><button class="btn" data-a="skip">Bỏ qua</button>`:''}</div>
+ <p class="note" style="margin-top:12px">Bấm vào chip để chọn / bỏ chọn, chọn được nhiều giá trị.</p></div>`}
+function form(i){view=i;modal(`<section class="box"><div class="hd"><span>Sửa hồ sơ</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd">${editor(books[i],'edit')}</div></section>`)}
+const navH=()=>`<div class="box navb"><div class="row">${[['lib','Thư viện','book'],['cls','Phân loại','tag',books.filter(uncls).length],['add','Thêm truyện','plus']].map(x=>`<button class="btn ${tab===x[0]?'on':''}" data-a="tab" data-v="${x[0]}">${ic(x[2])}${x[1]}${x[3]!=null?` <s style="text-decoration:none;opacity:.75">${x[3]}</s>`:''}</button>`).join('')}<button class="btn" data-a="data">${ic('db')}Dữ liệu</button></div></div>`;
+function clsV(){const todo=books.filter(uncls),n=books.length,dn=n-todo.length,pc=n?Math.round(dn/n*100):0,t=nk(cq);
+ let L=(cf==='todo'?todo:books).filter(b=>!t||nk(b.n).includes(t));L=[...L].sort((a,b)=>title(a).localeCompare(title(b),'vi'));
+ const cur=books.find(b=>b.id===cid)||L[0];
+ return `<section class="box"><div class="hd"><span>SEC-CLS / Phân loại truyện</span><span>${dn} / ${n} đã phân loại</span></div><div class="bd"><div class="bar"><i style="width:${pc}%"></i></div>
+ <div class="row" style="margin:12px 0"><button class="chip ${cf==='todo'?'on':''}" data-a="cf" data-v="todo">Chưa phân loại <s>${todo.length}</s></button><button class="chip ${cf==='all'?'on':''}" data-a="cf" data-v="all">Tất cả <s>${n}</s></button><label class="in srch" style="display:flex">${ic('search')}<input id="cq" placeholder="Lọc theo tên…" value="${e(cq)}"></label></div>
+ <div class="cls"><div class="ql">${L.map(b=>`<button class="qi ${cur&&b.id===cur.id?'on':''}" data-a="pickc" data-v="${b.id}">${uncls(b)?'○':'●'} ${e(b.n)}</button>`).join('')||'<div class="empty">Không còn truyện nào trong danh sách này.</div>'}</div><div>${cur?`<h3 style="margin-bottom:10px">${e(title(cur))}</h3>`+editor(cur,'cls'):''}</div></div></div></section>`}
+const addV=()=>`<section class="box"><div class="hd"><span>SEC-ADD / Thêm truyện mới</span><span>${books.length} truyện</span></div><div class="bd">${editor(mk([]),'add')}</div></section>`;
+function filesV(){const withF=srt().filter(b=>fOf(b.id).length),opt=s=>srt().map(b=>`<option value="${b.id}"${b.id===s?' selected':''}>${e(b.n)}</option>`).join('');
+ return `<section class="box"><div class="hd"><span>SEC-FILE / Tệp truyện epub · pdf</span><span>${FILES.length} tệp · ${withF.length}/${books.length} truyện</span></div><div class="bd dl">
+ <p class="note">Chọn nhiều tệp .epub / .pdf cùng lúc, trang tự ghép tệp với truyện theo tên. Tệp chưa khớp thì chọn truyện thủ công. Tệp được lưu ngay trong trình duyệt này (IndexedDB), không tải lên mạng.</p>
+ <label class="btn pri" style="justify-self:start">${ic('plus')}Chọn tệp epub / pdf<input type="file" id="mf" multiple accept=".epub,.pdf" hidden></label>
+ ${pend.length?`<div class="dl">${pend.map((p,i)=>`<div class="fr"><span class="fn">${e(p.file.name)}<br><span class="lbl">${sz(p.file.size)}${p.bookId?' · đã tự ghép':' · chưa khớp'}</span></span><select class="in pm" data-i="${i}" style="flex:1 1 240px"><option value="">— chọn truyện —</option>${opt(p.bookId)}</select></div>`).join('')}<div class="row"><button class="btn pri" data-a="psave">${ic('check')}Lưu các tệp đã chọn truyện</button><button class="btn" data-a="pclr">Hủy</button></div></div>`:''}
+ <div class="lbl">Truyện đã có tệp</div>${withF.map(b=>`<div class="dl"><b style="color:var(--h)">${e(b.n)}</b>${fOf(b.id).map(fileRow).join('')}</div>`).join('')||'<span class="note">Chưa có tệp nào.</span>'}</div></section>`}
+function render(){renderLib();const app=document.getElementById('app');app.children[0].insertAdjacentHTML('afterend',navH());
+ if(tab!=='lib'){[...app.querySelectorAll(':scope>section')].slice(1).forEach(s=>s.remove());app.insertAdjacentHTML('beforeend',tab==='cls'?clsV():tab==='add'?addV():filesV())}}
+
+/* --- thao tác --- */
+const pkSync=p=>{p.querySelector('[type=hidden]').value=[...p.querySelectorAll('.chip.on')].map(x=>x.dataset.v).join(', ')};
+function setChip(p,v){if(!p)return;v=nz(v);let c=[...p.querySelectorAll('.chip')].find(x=>x.dataset.v===v);if(!c){const h=p.querySelector('.chips');const k=p.dataset.k;h.insertAdjacentHTML('beforeend',`<span class="chip-ed"><button type="button" class="chip" data-a="pkt" data-v="${e(v)}">${e(v)}</button><button type="button" class="chip-act" data-a="pke" data-k="${k}" data-v="${e(v)}" title="Đổi tên tag">${ic('edit')}</button><button type="button" class="chip-act del" data-a="pkd" data-k="${k}" data-v="${e(v)}" title="Xóa tag">${ic('x')}</button></span>`);c=h.lastElementChild.querySelector('.chip')}c.classList.add('on');pkSync(p)}
+function renameTag(k,oldV,newV){newV=nz(newV.replace(/,/g,' ').trim());if(!newV||newV===oldV)return;
+ if(TAX[k]){const idx=TAX[k].findIndex(x=>nz(x)===oldV);if(idx>=0)TAX[k][idx]=newV;else TAX[k].push(newV);TAX[k]=[...new Set(TAX[k].map(nz))]}
+ books.forEach(b=>{const arr=sp(b[k]).map(nz);if(arr.includes(oldV)){b[k]=[...new Set(arr.map(x=>x===oldV?newV:x))].join(', ')}});
+ if(sel[k]&&sel[k].has(oldV)){sel[k].delete(oldV);sel[k].add(newV)}
+ save();toast(`Đã đổi tên tag "${oldV}" → "${newV}"`);refresh()}
+function deleteTag(k,oldV){
+ if(TAX[k])TAX[k]=TAX[k].filter(x=>nz(x)!==oldV);
+ books.forEach(b=>{const arr=sp(b[k]).map(nz);if(arr.includes(oldV))b[k]=arr.filter(x=>x!==oldV).join(', ')});
+ if(sel[k])sel[k].delete(oldV);
+ save();toast(`Đã xóa tag "${oldV}"`);refresh()}
+function nextId(id){const s=srt(),i=s.findIndex(b=>b.id===id),r=s.slice(i+1).concat(s.slice(0,i)).find(b=>cf==='todo'?uncls(b):1);return r&&r.id}
+async function saveEd(btn){const r=btn.closest('.ed'),mode=r.dataset.mode,o={};r.querySelectorAll('[name]').forEach(x=>o[x.name]=x.value.trim());
+ if(!o.n){toast('Cần nhập tên truyện');return}o.rt=+o.rt||0;let b;
+ if(mode==='add'){if(books.some(x=>nk(x.n)===nk(o.n))){toast('Truyện này đã có trong thư viện');return}
+  b={id:uid(),...o};books.push(b);const f=document.getElementById('nf');const n=f?await addFiles(b.id,[...f.files]):0;save();toast('Đã thêm: '+title(b)+(n?` (+${n} tệp)`:''));render();return}
+ b=books.find(x=>x.id===r.dataset.id);Object.assign(b,o);save();
+ if(mode==='edit'){modal('');render();return}
+ cid=btn.dataset.go==='1'?nextId(b.id):b.id;toast('Đã lưu');render()}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+ if(a==='tab'){tab=v;render();scrollTo(0,0)}
+ else if(a==='cf'){cf=v;cid=null;render()}
+ else if(a==='pickc'){cid=v;render();if(innerWidth<760)document.querySelector('.ed')?.scrollIntoView()}
+ else if(a==='pkt'){t.classList.toggle('on');pkSync(t.closest('.pk'))}
+ else if(a==='pke'){const k=t.dataset.k,oldV=t.dataset.v;const wrap=t.closest('.chip-ed');if(!wrap)return;
+  const inp=document.createElement('input');inp.className='in';inp.style.cssText='padding:2px 6px;font-size:12px;width:130px';inp.value=oldV;
+  wrap.replaceWith(inp);inp.focus();inp.select();
+  const commit=()=>{const nv=inp.value.trim();if(nv&&nv!==oldV)renameTag(k,oldV,nv);else refresh()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit()}else if(e.key==='Escape')refresh()};
+  inp.onblur=commit}
+ else if(a==='pkd'){const k=t.dataset.k,oldV=t.dataset.v;if(t.dataset.s){deleteTag(k,oldV)}else{t.dataset.s=1;t.style.color='var(--stop)';t.title='Bấm lần nữa để xóa tag';toast(`Bấm nút × lần nữa để xóa tag "${oldV}"`)}}
+ else if(a==='sv')saveEd(t);
+ else if(a==='skip'){cid=nextId(t.closest('.ed').dataset.id);render()}
+ else if(a==='sg'){const r=t.closest('.ed'),g=tagOf({n:r.querySelector('[name=n]').value});SG.forEach(([re,k,val])=>{if(re.test(g))setChip(r.querySelector(`.pk[data-k="${k}"]`),val)})}
+ else if(a==='fopen')fOpen(v);else if(a==='fdl')fDl(v);
+ else if(a==='fdel'){if(t.dataset.s){await fDelete(v);refresh()}else{t.dataset.s=1;t.textContent='Bấm lần nữa để xóa'}}
+ else if(a==='psave'){let n=0;for(const p of pend)if(p.bookId)n+=await addFiles(p.bookId,[p.file]);pend=pend.filter(p=>!p.bookId);toast(`Đã lưu ${n} tệp`);render()}
+ else if(a==='pclr'){pend=[];render()}});
+document.addEventListener('change',async ev=>{const t=ev.target;
+ if(t.id==='mf'){pend=[...t.files].filter(f=>/\.(epub|pdf)$/i.test(f.name)).map(f=>({file:f,bookId:match(f.name)}));render()}
+ else if(t.id==='df'&&books[view]){const n=await addFiles(books[view].id,[...t.files]);toast(`Đã lưu ${n} tệp`);refresh()}
+ else if(t.classList.contains('pm'))pend[+t.dataset.i].bookId=t.value});
+document.addEventListener('input',ev=>{if(ev.target.id==='cq'){cq=ev.target.value;const p=ev.target.selectionStart;render();const i=document.getElementById('cq');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.dataset&&t.dataset.a==='pkn'){ev.preventDefault();const v=t.value.replace(/,/g,' ').trim();if(v){setChip(t.closest('.pk'),v);t.value=''}}});
+
+const KEY='nv_lib_v2',OLD='nv_lib_v1';
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(books))}catch(_){}}
+function save(){persist();try{localStorage.setItem('nv_unsynced','1')}catch(_){}cloudQueue()}
+function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(_){}
+ if(raw){try{books=JSON.parse(raw)}catch(_){books=[]}}
+ else{try{books=JSON.parse(localStorage.getItem(OLD))||[]}catch(_){books=[]}
+  const have=new Set(books.map(b=>nk(b.n)));SEED.map(mk).forEach(b=>{if(!have.has(nk(b.n))){books.push(b);have.add(nk(b.n))}})}
+ {let fl=null;try{fl=localStorage.getItem('nv_seed_3')}catch(_){}
+ if(!fl){const have=new Set(books.map(b=>nk(b.n)));SEED.forEach(a=>{const b=mk(a);if(!have.has(nk(b.n))){books.push(b);have.add(nk(b.n))}});try{localStorage.setItem('nv_seed_3','1')}catch(_){}}}
+ books.forEach(b=>{if(!b.id)b.id=uid();fixBook(b)});persist()}
+const tagOf=b=>(b.n.match(/^\[([^\]]+)\]/)||[])[1]||'';
+const title=b=>b.n.replace(/^\[[^\]]+\]\s*/,'');
+const vals=(b,k)=>(k==='tag'?sp(tagOf(b)):k==='sx'?sp(b.s1).concat(sp(b.s2)):k==='st'?[b.st||'Chưa đọc']:sp(b[k])).map(nz);
+const chap=b=>parseInt(b.c)||0;
+function counts(k){const m={};books.forEach(b=>new Set(vals(b,k)).forEach(v=>m[v]=(m[v]||0)+1));const T=(TAX[k]||[]).map(nz);return T.map(v=>[v,m[v]||0]).concat(Object.entries(m).filter(([v])=>!T.includes(v)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'vi')))}
+function filtered(){const t=q.toLowerCase();return books.map((b,i)=>[b,i]).filter(([b])=>{
+ if(t&&!(b.n+' '+b.a+' '+b.note).toLowerCase().includes(t))return false;
+ return Object.entries(sel).every(([k,s])=>!s.size||vals(b,k).some(v=>s.has(v)))}).sort((x,y)=>{const a=x[0],b=y[0];
+ const sc=(va,vb,d)=>{if(!va&&!vb)return 0;if(!va)return 1;if(!vb)return -1;return (va-vb)*(d==='desc'?-1:1)};
+ if(SO.st){const ra=(a.st||ST[0])===SO.st?0:1,rb=(b.st||ST[0])===SO.st?0:1;if(ra!==rb)return ra-rb;const o=ST.indexOf(a.st||ST[0])-ST.indexOf(b.st||ST[0]);if(o)return o}
+ if(SO.rt){const r=sc(a.rt||0,b.rt||0,SO.rt);if(r)return r}
+ if(SO.c){const r=sc(chap(a),chap(b),SO.c);if(r)return r}
+ return title(a).localeCompare(title(b),'vi')*(SO.n==='desc'?-1:1)})}
+const stars=(n,on)=>`<span class="stars">${[1,2,3,4,5].map(i=>on?`<button class="star" data-a="rate" data-v="${i}">${i<=n?'★':'☆'}</button>`:i<=n?'★':'<span class="o">★</span>').join('')}</span>`;
+const sIdx=b=>Math.max(0,ST.indexOf(b.st));
+const badge=b=>`<span class="badge s${sIdx(b)}">${ic(SI[sIdx(b)])}${e(ST[sIdx(b)])}</span>`;
+function renderLib(){
+ const n=books.length,done=books.filter(b=>b.st==='Đọc xong').length,rd=books.filter(b=>b.st==='Đang đọc').length,ps=books.filter(b=>b.st==='Tạm dừng').length,pc=n?Math.round(done/n*100):0;
+ const L=filtered(),act=Object.entries(sel).flatMap(([k,s])=>[...s].map(v=>[k,v]));
+ const fc=counts(openF);
+ document.getElementById('app').innerHTML=`
+ <section class="box"><div class="hd"><span>REF: LIB-2026 / FILE-001</span><span id="cs">${csText()}</span></div>
+ <div class="bd"><div class="lbl">${ic('book')} Novel archive</div><h1>Thư viện truyện của tui</h1>
+ <div class="lbl">Reading registry / quản lý &amp; phân loại</div>
+ <div class="stats"><div class="st"><span class="lbl">${ic('layers')} Tổng số truyện</span><b>${n}</b></div>
+ <div class="st"><span class="lbl">${ic('check')} Đọc xong</span><b>${done}</b></div>
+ <div class="st"><span class="lbl">${ic('clock')} Đang đọc</span><b>${rd}</b></div>
+ <div class="st"><span class="lbl">${ic('pause')} Tạm dừng</span><b>${ps}</b></div>
+ <div class="st"><span class="lbl">${ic('pct')} Tỷ lệ hoàn thành</span><b>${pc}%</b><div class="bar"><i style="width:${pc}%"></i></div></div></div></div>
+ <div class="ft"><span>Archive ID<br>LIB-${String(n).padStart(4,'0')}</span><div class="code"></div></div></section>
+ <section class="box"><div class="hd"><span>SEC-02 / ${'Tìm kiếm &amp; phân loại'}</span><span>${act.length} bộ lọc</span></div><div class="bd">
+ <div class="row"><label class="in srch" style="display:flex">${ic('search')}<input id="q" placeholder="Tìm tên truyện, tác giả, ghi chú…" value="${e(q)}"></label>
+
+ <button class="btn" data-a="theme" aria-label="Đổi giao diện">${ic('sun')}</button></div>
+ <div class="sorts">${[["n", "Tên", [["", "— Mặc định —"], ["asc", "A đến Z"], ["desc", "Z đến A"]]], ["rt", "Đánh giá", [["", "— Không sắp xếp —"], ["asc", "Thấp đến cao"], ["desc", "Cao đến thấp"]]], ["c", "Số chương", [["", "— Không sắp xếp —"], ["asc", "Ít đến nhiều"], ["desc", "Nhiều đến ít"]]], ["st", "Trạng thái", [["", "— Không sắp xếp —"], ["Chưa đọc", "Chưa đọc"], ["Đang đọc", "Đang đọc"], ["Đọc xong", "Đọc xong"], ["Tạm dừng", "Tạm dừng"], ["Drop", "Drop"]]]].map(g=>`<label><span class="lbl">${ic('sort')} ${g[1]}</span><select class="in" data-sort="${g[0]}" aria-label="Sắp xếp theo ${g[1]}">${g[2].map(o=>`<option value="${e(o[0])}"${SO[g[0]]===o[0]?' selected':''}>${e(o[1])}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="facets">${FAC.map(f=>`<button class="chip ${openF===f[0]?'on':''}" data-a="fac" data-v="${f[0]}">${ic(f[2])}${f[1]}${sel[f[0]]&&sel[f[0]].size?' ('+sel[f[0]].size+')':''}</button>`).join('')}</div>
+ <div class="chips">${fc.length?fc.map(([v,c])=>`<button class="chip ${sel[openF]&&sel[openF].has(v)?'on':''}" data-a="val" data-v="${e(v)}">${e(v)} <s>${c}</s></button>`).join(''):'<span class="note">Chưa có dữ liệu cho mục này.</span>'}</div>
+ ${act.length?`<div class="chips" style="margin-top:12px"><span class="lbl" style="align-self:center">Đang lọc:</span>${act.map(([k,v])=>`<button class="chip on" data-a="rm" data-k="${k}" data-v="${e(v)}">${e(v)} ${ic('x')}</button>`).join('')}<button class="chip" data-a="clr">Xóa hết</button></div>`:''}
+ </div></section>
+ <section class="box"><div class="hd"><span>SEC-03 / Danh mục truyện</span><span>${String(L.length).padStart(3,'0')} / ${String(n).padStart(3,'0')}</span></div><div class="bd">
+ ${n<SHEET_TOTAL?`<div class="note" style="margin-bottom:14px">Hiện có ${n}/${SHEET_TOTAL} truyện của sheet. Bấm “Dữ liệu” rồi dán toàn bộ sheet (chọn hết ô, copy) để bổ sung phần còn lại, truyện trùng tên sẽ được cập nhật chứ không bị ghi đè mất.</div>`:''}
+ ${L.length?`<div class="grid">${L.map(([b,i])=>`<div class="card" tabindex="0" data-a="open" data-i="${i}"><div class="meta">${tagOf(b)?`<span class="tg">${e(tagOf(b))}</span>`:'<span></span>'}${badge(b)}</div>
+ <h3>${e(title(b))}</h3><div class="meta"><span>${ic('user')} ${e(b.a||'Chưa rõ tác giả')}</span><span>${chap(b)?chap(b)+' chương':''}</span></div>
+ ${b.m?`<a class="card-link" href="${e(/^https?:\/\//i.test(b.m)?b.m:'https://'+b.m)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${ic('globe')}Link truyện</a>`:''}
+ <div class="chips">${vals(b,'g').concat(vals(b,'t')).slice(0,4).map(v=>`<span class="tg">${e(v)}</span>`).join('')}</div><div class="meta">${stars(b.rt)}</div></div>`).join('')}</div>`:'<div class="empty">Không có truyện phù hợp bộ lọc.</div>'}
+ </div><div class="ft"><span>Source</span><span>localStorage · Lexend</span></div></section>`;
+}
+function modal(h){const m=document.getElementById('md');m.innerHTML=h?`<div class="mw">${h}</div>`:'';m.classList.toggle('show',!!h)}
+function detail(i){view=i;const b=books[i],n=chap(b);
+ modal(`<section class="box"><div class="hd"><span>FILE-${String(i+1).padStart(3,'0')} / Hồ sơ truyện</span><button class="btn" data-a="close" aria-label="Đóng">${ic('x')}</button></div><div class="bd">
+ <div class="row" style="justify-content:space-between"><span class="tg">${e(tagOf(b)||'—')}</span>${badge(b)}</div><h1 style="font-size:22px">${e(title(b))}</h1>
+ <div class="lbl">${ic('user')} ${e(b.a||'Chưa rõ tác giả')}</div>
+ <div class="row" style="margin-top:12px">${ST.map((s,k)=>`<button class="btn ${sIdx(b)===k?'on':''}" data-a="stat" data-v="${s}">${ic(SI[k])}${s}</button>`).join('')}</div>
+ <div style="margin-top:10px">${stars(b.rt,1)}</div></div></section>
+ <section class="box"><div class="hd"><span>SEC-04 / Phân loại</span><span>${FAC.length} nhóm</span></div><div class="bd dl">${FAC.filter(f=>!['st','top','bot','s1','s2'].includes(f[0])&&vals(b,f[0]).length).map(f=>`<div><div class="lbl">${ic(f[2])} ${f[1]}</div><div class="chips">${vals(b,f[0]).map(v=>`<span class="chip">${e(v)}</span>`).join('')}</div></div>`).join('')||'<span class="note">Chưa phân loại. Bấm Sửa để thêm.</span>'}</div></section>
+ ${b.top||b.bot?`<section class="box"><div class="hd"><span>SEC-05 / Character file</span><span>Top × Bot</span></div><div class="bd two">${[['Top / Bro',b.top,b.s1],['Bot / Sis',b.bot,b.s2]].map(x=>`<div class="sub"><div class="hd"><span>${x[0]}</span><span>${e(x[2])}</span></div><div class="bd">${sp(x[1]).map(v=>`<div style="color:var(--h);font-weight:500;margin:4px 0">— ${e(v)}</div>`).join('')||'—'}</div></div>`).join('')}</div></section>`:''}
+ <section class="box"><div class="hd"><span>SEC-06 / Synopsis &amp; chương</span><span>${e(b.c||'—')}</span></div><div class="bd dl">${b.m?`<div><div class="lbl">${ic('globe')} Link truyện</div><div class="row"><a class="btn" href="${e(/^https?:\/\//i.test(b.m)?b.m:'https://'+b.m)}" target="_blank" rel="noopener noreferrer">${ic('globe')}Mở link truyện</a><span class="lbl" style="text-transform:none;letter-spacing:0;word-break:break-all">${e(b.m)}</span></div></div>`:''}<div>${e(b.note)||'<span class="note">Chưa có ghi chú.</span>'}</div>
+ ${n?`<div class="ch">${Array.from({length:Math.min(100,Math.max(n,100))},(_,k)=>`<i class="${k<n?'':'lk'}">${k+1}</i>`).join('')}</div>${n>100?`<div class="lbl">+${n-100} chương nữa</div>`:''}`:''}</div>
+ <div class="ft"><button class="btn" data-a="edit">${ic('edit')}Sửa</button><button class="btn" data-a="del">${ic('trash')}Xóa</button></div></section>`)}
+function parse(t){const d=t.split('\n')[0].includes('\t')?'\t':',',R=[];let r=[],c='',qt=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];if(qt){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else qt=false}else c+=ch}
+ else if(ch=='"')qt=true;else if(ch==d){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';R.push(r);r=[]}else c+=ch}
+ r.push(c);R.push(r);return R}
+function imp(t){const R=parse(t),hi=R.findIndex(r=>r.some(c=>c.trim().toLowerCase()==='tên'));if(hi<0)return 'Không tìm thấy hàng tiêu đề có cột “Tên”.';
+ const M={'tên':'n','tác giả':'a','thể loại':'g','thị giác tác phẩm':'v','huyền huyễn':'h','bối cảnh':'b','lĩnh vực':'l','thời không':'t','xu hướng':'x','mối quan hệ':'r','số chương':'c','trạng thái đọc':'st','mđs':'m','link':'m','link truyện':'m','ghi chú':'note','đánh giá':'rt'},map={};
+ R[hi].forEach((h,i)=>{const k=h.trim().toLowerCase();if(M[k])map[i]=M[k]});
+ R[hi].forEach((h,i)=>{const k=h.trim().toLowerCase();if(k==='thiết lập nhân vật'){map[i]='top';map[i+1]='bot'}if(k==='giới tính'){map[i]='s1';map[i+1]='s2'}});
+ const out=[];R.slice(hi+1).forEach(r=>{const a=Array(19).fill('');F.forEach((f,j)=>{});const o={};Object.entries(map).forEach(([i,k])=>o[k]=r[i]||'');if(!(o.n||'').trim())return;
+ const arr=F.map(f=>o[f[0]]||'');arr[18]=o.rt||'';out.push(mk(arr))});
+ if(!out.length)return 'Không có dòng dữ liệu nào.';mergeIn(out);return ''}
+function dataModal(msg){modal(`<section class="box"><div class="hd"><span>Dữ liệu / nhập – xuất</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd dl">
+ <p class="note">Dán nội dung sheet (copy các ô từ Google Sheets) hoặc CSV vào đây rồi bấm Nhập; truyện trùng tên sẽ được cập nhật, truyện mới được thêm vào, không mất dữ liệu cũ. Dữ liệu lưu trong trình duyệt của bạn.</p>
+ <textarea class="in" id="ta" placeholder="Dán dữ liệu…"></textarea>${msg?`<div class="note">${e(msg)}</div>`:''}
+ <div class="row"><button class="btn pri" data-a="imp">${ic('db')}Nhập</button><label class="btn" style="display:inline-flex">${ic('plus')}Chọn file CSV<input type="file" id="fl" accept=".csv,.tsv,.txt" hidden></label><button class="btn" data-a="exp">${ic('layers')}Xuất ra ô văn bản</button><button class="btn" data-a="bk">${ic('db')}Tải bản sao lưu (.json)</button><label class="btn" style="display:inline-flex">${ic('plus')}Khôi phục từ sao lưu<input type="file" id="rs" accept=".json" hidden></label></div></div></section>`);
+ document.getElementById('fl').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=imp(String(r.result));m?dataModal(m):(modal(''),render())};r.readAsText(f)}}
+const cell=s=>String(s).replace(/[\t\r\n]+/g,' ');
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t){if(ev.target.id==='md')modal('');return}
+ const a=t.dataset.a,v=t.dataset.v;
+ if(a==='close')modal('');
+ else if(a==='fac'){openF=v;render()}
+ else if(a==='val'){(sel[openF]=sel[openF]||new Set());sel[openF].has(v)?sel[openF].delete(v):sel[openF].add(v);render()}
+ else if(a==='rm'){sel[t.dataset.k].delete(v);render()}
+ else if(a==='clr'){sel={};render()}
+ else if(a==='open')detail(+t.dataset.i);
+ else if(a==='add'){tab='add';render();scrollTo(0,0)}
+ else if(a==='edit')form(view);
+ else if(a==='save'){const o=view==null?mk([]):books[view];document.querySelectorAll('#md [name]').forEach(x=>o[x.name]=x.value.trim());if(!o.n){return}
+  view==null?books.push(o):0;save();modal('');render()}
+ else if(a==='del'){if(t.dataset.s){const gone=books.splice(view,1)[0];fOf(gone.id).forEach(f=>fDelete(f.id));save();modal('');render()}else{t.dataset.s=1;t.innerHTML=ic('trash')+'Bấm lần nữa để xóa'}}
+ else if(a==='stat'){books[view].st=v;save();detail(view);render()}
+ else if(a==='rate'){const b=books[view];b.rt=b.rt==+v?0:+v;save();detail(view);render()}
+ else if(a==='data')dataModal();
+ else if(a==='imp'){const m=imp(document.getElementById('ta').value);m?dataModal(m):(modal(''),render())}
+ else if(a==='exp'){const ta=document.getElementById('ta');ta.value=[F.map(f=>f[1]).concat('Đánh giá').join('\t')].concat(books.map(b=>F.map(f=>cell(b[f[0]])).concat('★'.repeat(b.rt)).join('\t'))).join('\n');ta.select()}
+ else if(a==='seed'){books=SEED.map(mk);save();modal('');render()}
+ else if(a==='theme'){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'light':'dark'}});
+document.addEventListener('input',ev=>{if(ev.target.id==='q'){q=ev.target.value;const p=ev.target.selectionStart;render();const i=document.getElementById('q');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('change',ev=>{if(ev.target.dataset&&ev.target.dataset.sort){SO[ev.target.dataset.sort]=ev.target.value;render()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')modal('');if(ev.key==='Enter'&&ev.target.classList.contains('card'))ev.target.click()});
+load();render();cloudInit();
+</script>
+</body>
+</html>
