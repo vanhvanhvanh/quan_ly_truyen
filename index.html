@@ -661,8 +661,8 @@ function pk(k,label,cur){const c=sp(cur).map(nz),o=[...new Set([...(TAX[k]||[]).
  return `<div class="w pk" data-k="${k}"><div class="lbl">${label}</div><div class="chips">${o.map(v=>`<span class="chip-ed"><button type="button" class="chip ${c.includes(v)?'on':''}" data-a="pkt" data-v="${e(v)}">${e(v)}</button><button type="button" class="chip-act" data-a="pke" data-k="${k}" data-v="${e(v)}" title="Đổi tên tag">${ic('edit')}</button><button type="button" class="chip-act del" data-a="pkd" data-k="${k}" data-v="${e(v)}" title="Xóa tag">${ic('x')}</button></span>`).join('')}</div><div class="pk-add"><input type="text" class="in" data-a="pkn" placeholder="+ Tag mới…" enterkeyhint="done" autocomplete="off" autocapitalize="off"><button type="button" class="btn" data-a="pka">${ic('plus')}Thêm</button></div><input type="hidden" name="${k}" value="${e(c.join(', '))}"></div>`}
 function editor(b,mode){const m=mode==='add';
  return `<div class="ed" data-id="${b.id||''}" data-mode="${mode}"><div class="form">
- <label class="w">Tên truyện${m?' (nên đặt nhãn đầu tên, vd: [BG] Tên truyện – Tác giả)':''}<input class="in" name="n" value="${e(b.n)}"></label>
- <label>Tác giả<input class="in" name="a" value="${e(b.a)}"></label><label>Số chương<input class="in" name="c" value="${e(b.c)}" placeholder="vd: 45 + 2NT"></label>
+ <label class="w">Tên truyện<input class="in" name="n" value="${e(b.n)}"></label>
+ <label>Tác giả<input class="in" name="a" value="${e(b.a)}"></label><label>Số chương<input class="in" name="c" value="${e(b.c)}"></label>
  ${PK.map(p=>pk(p[0],p[1],b[p[0]])).join('')}
  ${pk('top','Thiết lập nhân vật · TOP / BRO',b.top)}${pk('bot','Thiết lập nhân vật · BOT / SIS',b.bot)}
  ${pk('s1','Giới tính · TOP / BRO',b.s1)}${pk('s2','Giới tính · BOT / SIS',b.s2)}
