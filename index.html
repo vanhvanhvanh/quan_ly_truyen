@@ -24,6 +24,15 @@
 :root[data-theme="peach"]{--bg:#FFF9E0;--grid:#FFF1B8;--paper:#FFFCFB;--hd:#FFC0D0;--ink:#C84E60;--h:#8F2E3D;--tx:#593B3F;--mut:#A66E76;--line:#FFB977;--chip:#FFF1B8;--sh:#FE798C;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
 :root[data-theme="breeze"]{--bg:#F8F4E8;--grid:#D5EBE4;--paper:#FFFFFF;--hd:#FFD3D4;--ink:#775C56;--h:#4E3A36;--tx:#5A4642;--mut:#947B76;--line:#D5EBE4;--chip:#FFD3D4;--sh:#775C56;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
 
+/* 7 Giao diện đảo màu (Remix) từ cùng các mã màu */
+:root[data-theme="winter_r"]{--bg:#FEFAC2;--grid:#FFD87B;--paper:#F4FBFC;--hd:#BFDFE2;--ink:#2D4A4E;--h:#1A3033;--tx:#365257;--mut:#648085;--line:#BFDFE2;--chip:#D7EDEF;--sh:#4A6B70;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+:root[data-theme="berry_r"]{--bg:#FDCFD5;--grid:#FF97AE;--paper:#FCFEF5;--hd:#DBED9B;--ink:#8C2240;--h:#5E1228;--tx:#4A2E36;--mut:#8E5C6A;--line:#DBED9B;--chip:#F5F9E6;--sh:#B83B5E;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+:root[data-theme="taro_r"]{--bg:#FDFAD8;--grid:#FBCCEC;--paper:#FAF5FB;--hd:#E2CBE2;--ink:#523159;--h:#3A1F40;--tx:#44324A;--mut:#7D6482;--line:#BE97C3;--chip:#FBCCEC;--sh:#BE97C3;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+:root[data-theme="mint_r"]{--bg:#FCBBCC;--grid:#FBEED0;--paper:#F2FAF5;--hd:#92CFBF;--ink:#235247;--h:#15362E;--tx:#2F4741;--mut:#5C8077;--line:#C4E5CA;--chip:#FBEED0;--sh:#3C7A6B;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+:root[data-theme="bavarois_r"]{--bg:#FEEDB7;--grid:#F4777F;--paper:#FFF7F5;--hd:#FBD2CC;--ink:#7E191C;--h:#570E10;--tx:#4D2A2C;--mut:#945457;--line:#F4777F;--chip:#FEEDB7;--sh:#B82E32;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+:root[data-theme="peach_r"]{--bg:#FFC0D0;--grid:#FE798C;--paper:#FFFDF5;--hd:#FFB977;--ink:#8F2E3D;--h:#5E1924;--tx:#523438;--mut:#945C64;--line:#FFF1B8;--chip:#FFF1B8;--sh:#C84E60;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+:root[data-theme="breeze_r"]{--bg:#D5EBE4;--grid:#F8F4E8;--paper:#FFFDFD;--hd:#F8F4E8;--ink:#4E3A36;--h:#362623;--tx:#4F3D39;--mut:#856D68;--line:#FFD3D4;--chip:#FFD3D4;--sh:#775C56;--ok:#2f7d5b;--warn:#b0701f;--stop:#a23a4a;color-scheme:light}
+
 *{box-sizing:inherit}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);overflow-x:hidden}
 body{margin:0;overflow-x:hidden;font-family:'Lexend',system-ui,sans-serif;font-size:14px;line-height:1.55;letter-spacing:0.01em;color:var(--tx);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
@@ -150,7 +159,7 @@ button,select,.card,.qi,.chip,label.btn{touch-action:manipulation;-webkit-tap-hi
 const P={search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',tag:'<path d="M20 12 12 20a2 2 0 0 1-2.8 0L3 13.8V3h10.8L20 9.2a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/>',star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="m5 12 5 5 9-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pause:'<path d="M8 5v14M16 5v14"/>',layers:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/>',pct:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/>',sort:'<path d="M7 4v16m-3-3 3 3 3-3M17 20V4m-3 3 3-3 3 3"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
 
-/* Danh sách 9 giao diện (2 gốc + 7 mới từ ảnh mẫu) */
+/* Danh sách 16 giao diện (2 gốc + 7 mới + 7 bản đảo màu) */
 const THEMES=[
  {id:'light',name:'Sáng mặc định',sw:['#eceef3','#e3e6ef','#26356b','#9aa3c0']},
  {id:'dark',name:'Tối mặc định',sw:['#12162a','#232a52','#9db0ff','#0a0d1c']},
@@ -160,7 +169,14 @@ const THEMES=[
  {id:'mint',name:'Bạc hà mambo',sw:['#C4E5CA','#92CFBF','#FCBBCC','#FBEED0']},
  {id:'bavarois',name:'Bavarois dâu',sw:['#E04A4E','#FEEDB7','#F4777F','#FBD2CC']},
  {id:'peach',name:'Kem cam sữa',sw:['#FFF1B8','#FFB977','#FE798C','#FFC0D0']},
- {id:'breeze',name:'Gió nhẹ dâu',sw:['#FFD3D4','#D5EBE4','#F8F4E8','#775C56']}
+ {id:'breeze',name:'Gió nhẹ dâu',sw:['#FFD3D4','#D5EBE4','#F8F4E8','#775C56']},
+ {id:'winter_r',name:'Nắng ấm (đảo)',sw:['#FEFAC2','#FFD87B','#BFDFE2','#D7EDEF']},
+ {id:'berry_r',name:'Ổi dâu (đảo)',sw:['#FDCFD5','#FF97AE','#DBED9B','#F16588']},
+ {id:'taro_r',name:'Vani môn (đảo)',sw:['#FDFAD8','#FBCCEC','#E2CBE2','#BE97C3']},
+ {id:'mint_r',name:'Mambo hồng (đảo)',sw:['#FCBBCC','#FBEED0','#92CFBF','#C4E5CA']},
+ {id:'bavarois_r',name:'Bánh kem dâu (đảo)',sw:['#FEEDB7','#F4777F','#FBD2CC','#E04A4E']},
+ {id:'peach_r',name:'Đào hồng (đảo)',sw:['#FFC0D0','#FE798C','#FFB977','#FFF1B8']},
+ {id:'breeze_r',name:'Bạc hà kem (đảo)',sw:['#D5EBE4','#F8F4E8','#FFD3D4','#775C56']}
 ];
 function setTheme(id){document.documentElement.dataset.theme=id;try{localStorage.setItem('nv_theme',id)}catch(_){}}
 (function(){try{const t=localStorage.getItem('nv_theme');if(t)document.documentElement.dataset.theme=t}catch(_){}})();
@@ -196,7 +212,7 @@ let books=[],q='',SO={rt:'',c:'',n:'asc'},sel={},openF='g',view=null;
 let cloudState='local',CL=null,cloudOK=false,pushT=null;
 const CS={local:'● LƯU TRÊN MÁY NÀY',ok:'● ĐÃ LƯU ĐÁM MÂY',sync:'● ĐANG LƯU…',err:'● LỖI LƯU ĐÁM MÂY'};
 const csText=()=>CS[cloudState];
-function setCloud(s){cloudState=s;const el=document.getElementById('cs');if(el)el.textContent=csText();if(s==='err'&&!window._ce){window._ce=1;toast('Chưa lưu được lên đám mây, dữ liệu vẫn nằm trong trình duyệt.')}}
+function setCloud(s){cloudState=s;const el=document.getElementById('cs');if(el)el.textContent=csText();if(s==='err'&&!window._ce){window._ce=1;toast('Chưa lưu được lên đám mây, dữ liệu vẫn nằm trong trình duyệt. Hãy dùng Dữ liệu → Tải bản sao lưu.')}}
 function cloudQueue(){clearTimeout(pushT);if(CL&&cloudOK)pushT=setTimeout(cloudPush,1500)}
 async function cloudPush(){if(!CL)return;setCloud('sync');
  try{const ch=[];for(let i=0;i<books.length;i+=40)ch.push(books.slice(i,i+40));
@@ -661,8 +677,8 @@ function pk(k,label,cur){const c=sp(cur).map(nz),o=[...new Set([...(TAX[k]||[]).
  return `<div class="w pk" data-k="${k}"><div class="lbl">${label}</div><div class="chips">${o.map(v=>`<span class="chip-ed"><button type="button" class="chip ${c.includes(v)?'on':''}" data-a="pkt" data-v="${e(v)}">${e(v)}</button><button type="button" class="chip-act" data-a="pke" data-k="${k}" data-v="${e(v)}" title="Đổi tên tag">${ic('edit')}</button><button type="button" class="chip-act del" data-a="pkd" data-k="${k}" data-v="${e(v)}" title="Xóa tag">${ic('x')}</button></span>`).join('')}</div><div class="pk-add"><input type="text" class="in" data-a="pkn" placeholder="+ Tag mới…" enterkeyhint="done" autocomplete="off" autocapitalize="off"><button type="button" class="btn" data-a="pka">${ic('plus')}Thêm</button></div><input type="hidden" name="${k}" value="${e(c.join(', '))}"></div>`}
 function editor(b,mode){const m=mode==='add';
  return `<div class="ed" data-id="${b.id||''}" data-mode="${mode}"><div class="form">
- <label class="w">Tên truyện<input class="in" name="n" value="${e(b.n)}"></label>
- <label>Tác giả<input class="in" name="a" value="${e(b.a)}"></label><label>Số chương<input class="in" name="c" value="${e(b.c)}"></label>
+ <label class="w">Tên truyện${m?' (nên đặt nhãn đầu tên, vd: [BG] Tên truyện – Tác giả)':''}<input class="in" name="n" value="${e(b.n)}"></label>
+ <label>Tác giả<input class="in" name="a" value="${e(b.a)}"></label><label>Số chương<input class="in" name="c" value="${e(b.c)}" placeholder="vd: 45 + 2NT"></label>
  ${PK.map(p=>pk(p[0],p[1],b[p[0]])).join('')}
  ${pk('top','Thiết lập nhân vật · TOP / BRO',b.top)}${pk('bot','Thiết lập nhân vật · BOT / SIS',b.bot)}
  ${pk('s1','Giới tính · TOP / BRO',b.s1)}${pk('s2','Giới tính · BOT / SIS',b.s2)}
@@ -672,9 +688,9 @@ function editor(b,mode){const m=mode==='add';
  <label class="w">Ghi chú<textarea class="in" name="note" style="min-height:80px">${e(b.note)}</textarea></label>
  </div>
  <div class="row" style="margin-top:16px"><button class="btn pri" data-a="sv" data-go="${mode==='cls'?1:0}">${ic('check')}${m?'Thêm truyện':mode==='cls'?'Lưu & truyện kế tiếp':'Lưu'}</button>${mode==='cls'?`<button class="btn" data-a="sv" data-go="0">Chỉ lưu</button><button class="btn" data-a="sg">Gợi ý từ nhãn tên</button><button class="btn" data-a="skip">Bỏ qua</button>`:''}</div>
- </div>`}
+ <p class="note" style="margin-top:14px">Bấm vào chip để chọn / bỏ chọn, chọn được nhiều giá trị. Thêm tag ở TOP / BRO sẽ tự động đồng bộ sang BOT / SIS và ngược lại.</p></div>`}
 function form(i){view=i;modal(`<section class="box"><div class="hd"><span>Sửa hồ sơ</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd">${editor(books[i],'edit')}</div></section>`)}
-const navH=()=>`<div class="box navb"><div class="row">${[['lib','Thư viện','book'],['cls','Phân loại','tag',books.filter(uncls).length],['add','Thêm truyện','plus']].map(x=>`<button class="btn ${tab===x[0]?'on':''}" data-a="tab" data-v="${x[0]}">${ic(x[2])}${x[1]}${x[3]!=null?` <s style="text-decoration:none;opacity:.75">${x[3]}</s>`:''}</button>`).join('')}</div></div>`;
+const navH=()=>`<div class="box navb"><div class="row">${[['lib','Thư viện','book'],['cls','Phân loại','tag',books.filter(uncls).length],['add','Thêm truyện','plus']].map(x=>`<button class="btn ${tab===x[0]?'on':''}" data-a="tab" data-v="${x[0]}">${ic(x[2])}${x[1]}${x[3]!=null?` <s style="text-decoration:none;opacity:.75">${x[3]}</s>`:''}</button>`).join('')}<button class="btn" data-a="data">${ic('db')}Dữ liệu</button></div></div>`;
 function clsV(){const todo=books.filter(uncls),n=books.length,dn=n-todo.length,pc=n?Math.round(dn/n*100):0,t=nk(cq);
  let L=(cf==='todo'?todo:books).filter(b=>!t||nk(b.n).includes(t));L=[...L].sort((a,b)=>title(a).localeCompare(title(b),'vi'));
  const cur=books.find(b=>b.id===cid)||L[0];
@@ -818,7 +834,7 @@ function renderLib(target){
  ${act.length?`<div class="chips" style="margin-top:14px"><span class="lbl" style="align-self:center">Đang lọc:</span>${act.map(([k,v])=>`<button class="chip on" data-a="rm" data-k="${k}" data-v="${e(v)}">${e(v)} ${ic('x')}</button>`).join('')}<button class="chip" data-a="clr">Xóa hết</button></div>`:''}
  </div></section>
  <section class="box"><div class="hd"><span>SEC-03 / Danh mục truyện</span><span>${String(L.length).padStart(3,'0')} / ${String(n).padStart(3,'0')}</span></div><div class="bd">
- ${n<SHEET_TOTAL?`<div class="note" style="margin-bottom:14px">Hiện có ${n}/${SHEET_TOTAL} truyện của sheet.</div>`:''}
+ ${n<SHEET_TOTAL?`<div class="note" style="margin-bottom:14px">Hiện có ${n}/${SHEET_TOTAL} truyện của sheet. Bấm “Dữ liệu” rồi dán toàn bộ sheet (chọn hết ô, copy) để bổ sung phần còn lại, truyện trùng tên sẽ được cập nhật chứ không bị ghi đè mất.</div>`:''}
  ${L.length?`<div class="grid">${L.map(([b,i])=>`<div class="card" tabindex="0" data-a="open" data-i="${i}"><div class="meta">${tagOf(b)?`<span class="tg">${e(tagOf(b))}</span>`:'<span></span>'}${badge(b)}</div>
  <h3>${e(title(b))}</h3><div class="meta"><span>${ic('user')} ${e(b.a||'Chưa rõ tác giả')}</span><span>${chap(b)?chap(b)+' chương':''}</span></div>
  ${b.m?`<a class="card-link" href="${e(/^https?:\/\//i.test(b.m)?b.m:'https://'+b.m)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${ic('globe')}Link truyện</a>`:''}
@@ -850,6 +866,11 @@ function imp(t){const R=parse(t),hi=R.findIndex(r=>r.some(c=>c.trim().toLowerCas
  const out=[];R.slice(hi+1).forEach(r=>{const o={};Object.entries(map).forEach(([i,k])=>o[k]=r[i]||'');if(!(o.n||'').trim())return;
  const arr=F.map(f=>o[f[0]]||'');arr[18]=o.rt||'';out.push(mk(arr))});
  if(!out.length)return 'Không có dòng dữ liệu nào.';mergeIn(out);return ''}
+function dataModal(msg){modal(`<section class="box"><div class="hd"><span>Dữ liệu / nhập – xuất</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd dl">
+ <p class="note">Dán nội dung sheet (copy các ô từ Google Sheets) hoặc CSV vào đây rồi bấm Nhập; truyện trùng tên sẽ được cập nhật, truyện mới được thêm vào, không mất dữ liệu cũ. Dữ liệu lưu trong trình duyệt của bạn.</p>
+ <textarea class="in" id="ta" placeholder="Dán dữ liệu…"></textarea>${msg?`<div class="note">${e(msg)}</div>`:''}
+ <div class="row"><button class="btn pri" data-a="imp">${ic('db')}Nhập</button><label class="btn" style="display:inline-flex">${ic('plus')}Chọn file CSV<input type="file" id="fl" accept=".csv,.tsv,.txt" hidden></label><button class="btn" data-a="exp">${ic('layers')}Xuất ra ô văn bản</button><button class="btn" data-a="bk">${ic('db')}Tải bản sao lưu (.json)</button><label class="btn" style="display:inline-flex">${ic('plus')}Khôi phục từ sao lưu<input type="file" id="rs" accept=".json" hidden></label></div></div></section>`);
+ document.getElementById('fl').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=imp(String(r.result));m?dataModal(m):(modal(''),render())};r.readAsText(f)}}
 const cell=s=>String(s).replace(/[\t\r\n]+/g,' ');
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t){if(ev.target.id==='md')modal('');return}
  const a=t.dataset.a,v=t.dataset.v;
@@ -866,6 +887,9 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(
  else if(a==='del'){if(t.dataset.s){const gone=books.splice(view,1)[0];fOf(gone.id).forEach(f=>fDelete(f.id));save();modal('');render()}else{t.dataset.s=1;t.innerHTML=ic('trash')+'Bấm lần nữa để xóa'}}
  else if(a==='stat'){books[view].st=v;save();detail(view);render()}
  else if(a==='rate'){const b=books[view];b.rt=b.rt==+v?0:+v;save();detail(view);render()}
+ else if(a==='data')dataModal();
+ else if(a==='imp'){const m=imp(document.getElementById('ta').value);m?dataModal(m):(modal(''),render())}
+ else if(a==='exp'){const ta=document.getElementById('ta');ta.value=[F.map(f=>f[1]).concat('Đánh giá').join('\t')].concat(books.map(b=>F.map(f=>cell(b[f[0]])).concat('★'.repeat(b.rt)).join('\t'))).join('\n');ta.select()}
  else if(a==='seed'){books=SEED.map(mk);save();modal('');render()}
  else if(a==='theme')themeModal();
  else if(a==='setth'){setTheme(v);themeModal()}});
