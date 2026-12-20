@@ -196,7 +196,7 @@ let books=[],q='',SO={rt:'',c:'',n:'asc'},sel={},openF='g',view=null;
 let cloudState='local',CL=null,cloudOK=false,pushT=null;
 const CS={local:'● LƯU TRÊN MÁY NÀY',ok:'● ĐÃ LƯU ĐÁM MÂY',sync:'● ĐANG LƯU…',err:'● LỖI LƯU ĐÁM MÂY'};
 const csText=()=>CS[cloudState];
-function setCloud(s){cloudState=s;const el=document.getElementById('cs');if(el)el.textContent=csText();if(s==='err'&&!window._ce){window._ce=1;toast('Chưa lưu được lên đám mây, dữ liệu vẫn nằm trong trình duyệt. Hãy dùng Dữ liệu → Tải bản sao lưu.')}}
+function setCloud(s){cloudState=s;const el=document.getElementById('cs');if(el)el.textContent=csText();if(s==='err'&&!window._ce){window._ce=1;toast('Chưa lưu được lên đám mây, dữ liệu vẫn nằm trong trình duyệt.')}}
 function cloudQueue(){clearTimeout(pushT);if(CL&&cloudOK)pushT=setTimeout(cloudPush,1500)}
 async function cloudPush(){if(!CL)return;setCloud('sync');
  try{const ch=[];for(let i=0;i<books.length;i+=40)ch.push(books.slice(i,i+40));
@@ -674,7 +674,7 @@ function editor(b,mode){const m=mode==='add';
  <div class="row" style="margin-top:16px"><button class="btn pri" data-a="sv" data-go="${mode==='cls'?1:0}">${ic('check')}${m?'Thêm truyện':mode==='cls'?'Lưu & truyện kế tiếp':'Lưu'}</button>${mode==='cls'?`<button class="btn" data-a="sv" data-go="0">Chỉ lưu</button><button class="btn" data-a="sg">Gợi ý từ nhãn tên</button><button class="btn" data-a="skip">Bỏ qua</button>`:''}</div>
  <p class="note" style="margin-top:14px">Bấm vào chip để chọn / bỏ chọn, chọn được nhiều giá trị. Thêm tag ở TOP / BRO sẽ tự động đồng bộ sang BOT / SIS và ngược lại.</p></div>`}
 function form(i){view=i;modal(`<section class="box"><div class="hd"><span>Sửa hồ sơ</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd">${editor(books[i],'edit')}</div></section>`)}
-const navH=()=>`<div class="box navb"><div class="row">${[['lib','Thư viện','book'],['cls','Phân loại','tag',books.filter(uncls).length],['add','Thêm truyện','plus']].map(x=>`<button class="btn ${tab===x[0]?'on':''}" data-a="tab" data-v="${x[0]}">${ic(x[2])}${x[1]}${x[3]!=null?` <s style="text-decoration:none;opacity:.75">${x[3]}</s>`:''}</button>`).join('')}<button class="btn" data-a="data">${ic('db')}Dữ liệu</button></div></div>`;
+const navH=()=>`<div class="box navb"><div class="row">${[['lib','Thư viện','book'],['cls','Phân loại','tag',books.filter(uncls).length],['add','Thêm truyện','plus']].map(x=>`<button class="btn ${tab===x[0]?'on':''}" data-a="tab" data-v="${x[0]}">${ic(x[2])}${x[1]}${x[3]!=null?` <s style="text-decoration:none;opacity:.75">${x[3]}</s>`:''}</button>`).join('')}</div></div>`;
 function clsV(){const todo=books.filter(uncls),n=books.length,dn=n-todo.length,pc=n?Math.round(dn/n*100):0,t=nk(cq);
  let L=(cf==='todo'?todo:books).filter(b=>!t||nk(b.n).includes(t));L=[...L].sort((a,b)=>title(a).localeCompare(title(b),'vi'));
  const cur=books.find(b=>b.id===cid)||L[0];
@@ -818,7 +818,7 @@ function renderLib(target){
  ${act.length?`<div class="chips" style="margin-top:14px"><span class="lbl" style="align-self:center">Đang lọc:</span>${act.map(([k,v])=>`<button class="chip on" data-a="rm" data-k="${k}" data-v="${e(v)}">${e(v)} ${ic('x')}</button>`).join('')}<button class="chip" data-a="clr">Xóa hết</button></div>`:''}
  </div></section>
  <section class="box"><div class="hd"><span>SEC-03 / Danh mục truyện</span><span>${String(L.length).padStart(3,'0')} / ${String(n).padStart(3,'0')}</span></div><div class="bd">
- ${n<SHEET_TOTAL?`<div class="note" style="margin-bottom:14px">Hiện có ${n}/${SHEET_TOTAL} truyện của sheet. Bấm “Dữ liệu” rồi dán toàn bộ sheet (chọn hết ô, copy) để bổ sung phần còn lại, truyện trùng tên sẽ được cập nhật chứ không bị ghi đè mất.</div>`:''}
+ ${n<SHEET_TOTAL?`<div class="note" style="margin-bottom:14px">Hiện có ${n}/${SHEET_TOTAL} truyện của sheet.</div>`:''}
  ${L.length?`<div class="grid">${L.map(([b,i])=>`<div class="card" tabindex="0" data-a="open" data-i="${i}"><div class="meta">${tagOf(b)?`<span class="tg">${e(tagOf(b))}</span>`:'<span></span>'}${badge(b)}</div>
  <h3>${e(title(b))}</h3><div class="meta"><span>${ic('user')} ${e(b.a||'Chưa rõ tác giả')}</span><span>${chap(b)?chap(b)+' chương':''}</span></div>
  ${b.m?`<a class="card-link" href="${e(/^https?:\/\//i.test(b.m)?b.m:'https://'+b.m)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${ic('globe')}Link truyện</a>`:''}
@@ -850,11 +850,6 @@ function imp(t){const R=parse(t),hi=R.findIndex(r=>r.some(c=>c.trim().toLowerCas
  const out=[];R.slice(hi+1).forEach(r=>{const o={};Object.entries(map).forEach(([i,k])=>o[k]=r[i]||'');if(!(o.n||'').trim())return;
  const arr=F.map(f=>o[f[0]]||'');arr[18]=o.rt||'';out.push(mk(arr))});
  if(!out.length)return 'Không có dòng dữ liệu nào.';mergeIn(out);return ''}
-function dataModal(msg){modal(`<section class="box"><div class="hd"><span>Dữ liệu / nhập – xuất</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd dl">
- <p class="note">Dán nội dung sheet (copy các ô từ Google Sheets) hoặc CSV vào đây rồi bấm Nhập; truyện trùng tên sẽ được cập nhật, truyện mới được thêm vào, không mất dữ liệu cũ. Dữ liệu lưu trong trình duyệt của bạn.</p>
- <textarea class="in" id="ta" placeholder="Dán dữ liệu…"></textarea>${msg?`<div class="note">${e(msg)}</div>`:''}
- <div class="row"><button class="btn pri" data-a="imp">${ic('db')}Nhập</button><label class="btn" style="display:inline-flex">${ic('plus')}Chọn file CSV<input type="file" id="fl" accept=".csv,.tsv,.txt" hidden></label><button class="btn" data-a="exp">${ic('layers')}Xuất ra ô văn bản</button><button class="btn" data-a="bk">${ic('db')}Tải bản sao lưu (.json)</button><label class="btn" style="display:inline-flex">${ic('plus')}Khôi phục từ sao lưu<input type="file" id="rs" accept=".json" hidden></label></div></div></section>`);
- document.getElementById('fl').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=imp(String(r.result));m?dataModal(m):(modal(''),render())};r.readAsText(f)}}
 const cell=s=>String(s).replace(/[\t\r\n]+/g,' ');
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t){if(ev.target.id==='md')modal('');return}
  const a=t.dataset.a,v=t.dataset.v;
@@ -871,9 +866,6 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(
  else if(a==='del'){if(t.dataset.s){const gone=books.splice(view,1)[0];fOf(gone.id).forEach(f=>fDelete(f.id));save();modal('');render()}else{t.dataset.s=1;t.innerHTML=ic('trash')+'Bấm lần nữa để xóa'}}
  else if(a==='stat'){books[view].st=v;save();detail(view);render()}
  else if(a==='rate'){const b=books[view];b.rt=b.rt==+v?0:+v;save();detail(view);render()}
- else if(a==='data')dataModal();
- else if(a==='imp'){const m=imp(document.getElementById('ta').value);m?dataModal(m):(modal(''),render())}
- else if(a==='exp'){const ta=document.getElementById('ta');ta.value=[F.map(f=>f[1]).concat('Đánh giá').join('\t')].concat(books.map(b=>F.map(f=>cell(b[f[0]])).concat('★'.repeat(b.rt)).join('\t'))).join('\n');ta.select()}
  else if(a==='seed'){books=SEED.map(mk);save();modal('');render()}
  else if(a==='theme')themeModal();
  else if(a==='setth'){setTheme(v);themeModal()}});
