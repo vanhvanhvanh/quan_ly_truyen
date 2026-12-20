@@ -672,7 +672,7 @@ function editor(b,mode){const m=mode==='add';
  <label class="w">Ghi chú<textarea class="in" name="note" style="min-height:80px">${e(b.note)}</textarea></label>
  </div>
  <div class="row" style="margin-top:16px"><button class="btn pri" data-a="sv" data-go="${mode==='cls'?1:0}">${ic('check')}${m?'Thêm truyện':mode==='cls'?'Lưu & truyện kế tiếp':'Lưu'}</button>${mode==='cls'?`<button class="btn" data-a="sv" data-go="0">Chỉ lưu</button><button class="btn" data-a="sg">Gợi ý từ nhãn tên</button><button class="btn" data-a="skip">Bỏ qua</button>`:''}</div>
- <p class="note" style="margin-top:14px">Bấm vào chip để chọn / bỏ chọn, chọn được nhiều giá trị. Thêm tag ở TOP / BRO sẽ tự động đồng bộ sang BOT / SIS và ngược lại.</p></div>`}
+ </div>`}
 function form(i){view=i;modal(`<section class="box"><div class="hd"><span>Sửa hồ sơ</span><button class="btn" data-a="close">${ic('x')}</button></div><div class="bd">${editor(books[i],'edit')}</div></section>`)}
 const navH=()=>`<div class="box navb"><div class="row">${[['lib','Thư viện','book'],['cls','Phân loại','tag',books.filter(uncls).length],['add','Thêm truyện','plus']].map(x=>`<button class="btn ${tab===x[0]?'on':''}" data-a="tab" data-v="${x[0]}">${ic(x[2])}${x[1]}${x[3]!=null?` <s style="text-decoration:none;opacity:.75">${x[3]}</s>`:''}</button>`).join('')}</div></div>`;
 function clsV(){const todo=books.filter(uncls),n=books.length,dn=n-todo.length,pc=n?Math.round(dn/n*100):0,t=nk(cq);
