@@ -166,17 +166,17 @@ const THEMES=[
  {id:'winter',name:'Lò sưởi mùa đông',sw:['#D7EDEF','#BFDFE2','#FEFAC2','#FFD87B']},
  {id:'berry',name:'Dâu ổi',sw:['#DBED9B','#FDCFD5','#FF97AE','#F16588']},
  {id:'taro',name:'Bánh khoai môn',sw:['#BE97C3','#E2CBE2','#FDFAD8','#FBCCEC']},
- {id:'mint',name:'Bạc hà mambo',sw:['#C4E5CA','#92CFBF','#FCBBCC','#FBEED0']},
+ {id:'mint',name:'Bạc hà dâu',sw:['#C4E5CA','#92CFBF','#FCBBCC','#FBEED0']},
  {id:'bavarois',name:'Bavarois dâu',sw:['#E04A4E','#FEEDB7','#F4777F','#FBD2CC']},
  {id:'peach',name:'Kem cam sữa',sw:['#FFF1B8','#FFB977','#FE798C','#FFC0D0']},
- {id:'breeze',name:'Gió nhẹ dâu',sw:['#FFD3D4','#D5EBE4','#F8F4E8','#775C56']},
- {id:'winter_r',name:'Nắng ấm (đảo)',sw:['#FEFAC2','#FFD87B','#BFDFE2','#D7EDEF']},
- {id:'berry_r',name:'Ổi dâu (đảo)',sw:['#FDCFD5','#FF97AE','#DBED9B','#F16588']},
- {id:'taro_r',name:'Vani môn (đảo)',sw:['#FDFAD8','#FBCCEC','#E2CBE2','#BE97C3']},
- {id:'mint_r',name:'Mambo hồng (đảo)',sw:['#FCBBCC','#FBEED0','#92CFBF','#C4E5CA']},
- {id:'bavarois_r',name:'Bánh kem dâu (đảo)',sw:['#FEEDB7','#F4777F','#FBD2CC','#E04A4E']},
- {id:'peach_r',name:'Đào hồng (đảo)',sw:['#FFC0D0','#FE798C','#FFB977','#FFF1B8']},
- {id:'breeze_r',name:'Bạc hà kem (đảo)',sw:['#D5EBE4','#F8F4E8','#FFD3D4','#775C56']}
+ {id:'breeze',name:'Kem dâu socola',sw:['#FFD3D4','#D5EBE4','#F8F4E8','#775C56']},
+ {id:'winter_r',name:'Nắng ấm',sw:['#FEFAC2','#FFD87B','#BFDFE2','#D7EDEF']},
+ {id:'berry_r',name:'Ổi dâu',sw:['#FDCFD5','#FF97AE','#DBED9B','#F16588']},
+ {id:'taro_r',name:'Vani khoai môn',sw:['#FDFAD8','#FBCCEC','#E2CBE2','#BE97C3']},
+ {id:'mint_r',name:'Dâu bạc hà',sw:['#FCBBCC','#FBEED0','#92CFBF','#C4E5CA']},
+ {id:'bavarois_r',name:'Bánh kem dâu',sw:['#FEEDB7','#F4777F','#FBD2CC','#E04A4E']},
+ {id:'peach_r',name:'Kẹo đào',sw:['#FFC0D0','#FE798C','#FFB977','#FFF1B8']},
+ {id:'breeze_r',name:'Kem bạc hà socola',sw:['#D5EBE4','#F8F4E8','#FFD3D4','#775C56']}
 ];
 function setTheme(id){document.documentElement.dataset.theme=id;try{localStorage.setItem('nv_theme',id)}catch(_){}}
 (function(){try{const t=localStorage.getItem('nv_theme');if(t)document.documentElement.dataset.theme=t}catch(_){}})();
