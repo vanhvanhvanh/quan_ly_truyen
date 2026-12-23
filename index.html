@@ -124,7 +124,7 @@ iframe.pdf{width:100%;height:75vh;border:1.5px solid var(--ink);background:#fff;
 .th-nm{font-size:12.5px;font-weight:600;color:var(--h)}
 
 
-/* ===== Giao diện Pastel ===== */
+/* ===== Giao diện Sổ tay pastel ===== */
 :root[data-theme="scrap"]{--bg:#faf3fa;--grid:#eadcef;--paper:#fffbfe;--hd:#f4e7f6;--ink:#8a62a8;--h:#66507c;--tx:#62546e;--mut:#9a87a8;--line:#e2cfe9;--chip:#f3e6f7;--sh:#e8d6ee;--ok:#2f7d5b;--warn:#c27aa6;--stop:#a23a4a;color-scheme:light}
 :root[data-theme="scrap"] body,:root[data-theme="scrap"] #md{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='280'%3E%3Cg fill='%23c9a6de' opacity='.55'%3E%3Cpath d='M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM190 170l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Ccircle cx='130' cy='90' r='2'/%3E%3Ccircle cx='60' cy='220' r='3'/%3E%3C/g%3E%3Cpath d='M205 55c-9-6-9-14-4-14 3 0 4 3 4 3s1-3 4-3c5 0 5 8-4 14z' fill='none' stroke='%23dca0c0' opacity='.6'/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(170deg,#fdf7fb,#fbeaf4 50%,#eeeafb);background-size:240px 280px,22px 22px,22px 22px,auto}
 :root[data-theme="scrap"] .box{position:relative;overflow:visible;border:1px solid var(--line);border-radius:6px 22px;box-shadow:0 10px 24px rgba(150,100,175,.16);background:rgba(255,251,254,.92);margin-top:8px}
@@ -154,7 +154,7 @@ iframe.pdf{width:100%;height:75vh;border:1.5px solid var(--ink);background:#fff;
 :root[data-theme="scrap"] :is(.tg,.facets .chip,.chips>.chip,.chips>.chip-ed):not(.on):nth-child(5n){background:#e2f1da}
 :root[data-theme="scrap"] .chip-ed .chip:not(.on){background:transparent}
 :root[data-theme="scrap"] .tg{border:0;border-radius:8px;padding:4px 10px;box-shadow:0 2px 0 var(--sh);font-size:11.5px}
-:root[data-theme="scrap"] .chips>:nth-child(odd){rotate:-1deg}:root[data-theme="scrap"] .chips>:nth-child(even){rotate:1deg}
+
 :root[data-theme="scrap"] .bar{height:12px;border:0;background:#f1e2f3;overflow:visible;margin-right:9px}
 :root[data-theme="scrap"] .bar i{position:relative;border-radius:99px;background:repeating-linear-gradient(45deg,#c586bc 0 6px,#dba9d3 6px 12px)}
 :root[data-theme="scrap"] .bar i::after{content:"";position:absolute;right:-10px;top:-4px;width:20px;height:20px;border-radius:50%;border:1px solid #c586bc;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a62a8' stroke-width='1.8'%3E%3Cpath d='M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.5C20 15 12 20 12 20z'/%3E%3C/svg%3E") center/13px no-repeat}
@@ -220,7 +220,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24">${P[n]||''}</svg>`;
 
 /* Danh sách 16 giao diện (2 gốc + 7 mới + 7 bản đảo màu) */
 const THEMES=[
- {id:'scrap',name:'Pastel',sw:['#faf3fa','#e8d5f0','#f8dde9','#c586bc']},
+ {id:'scrap',name:'Sổ tay pastel',sw:['#faf3fa','#e8d5f0','#f8dde9','#c586bc']},
  {id:'light',name:'Sáng mặc định',sw:['#eceef3','#e3e6ef','#26356b','#9aa3c0']},
  {id:'dark',name:'Tối mặc định',sw:['#12162a','#232a52','#9db0ff','#0a0d1c']},
  {id:'winter',name:'Lò sưởi mùa đông',sw:['#D7EDEF','#BFDFE2','#FEFAC2','#FFD87B']},
