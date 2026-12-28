@@ -221,6 +221,13 @@ button,select,.card,.qi,.chip,label.btn{touch-action:manipulation;-webkit-tap-hi
 .fb.open{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .fg-panel{margin-top:6px;padding:12px;border:1px solid var(--ink);border-radius:4px}
 @media(max-width:560px){.fg-row{grid-template-columns:minmax(0,1fr);gap:4px}.fg-row>.lbl{padding-top:0}}
+.card.m1{outline:1.5px dashed var(--ink);outline-offset:2px}
+.card.m2{outline:3px solid var(--ink);outline-offset:2px}
+.card.m3{outline:6px double var(--ink);outline-offset:2px}
+.mk{font-size:12px;line-height:1.4}
+.mk b{display:inline-block;padding:1px 7px;margin-right:4px;border:1px solid var(--ink);border-radius:4px}
+.m2 .mk b,.m3 .mk b{background:var(--ink);color:var(--paper)}
+.mbar{margin-bottom:14px;align-items:center}
 </style>
 </head>
 <body>
@@ -881,10 +888,14 @@ const title=b=>b.n.replace(/^\[[^\]]+\]\s*/,'');
 const vals=(b,k)=>(k==='tag'?sp(tagOf(b)):k==='sx'?sp(b.s1).concat(sp(b.s2)):k==='st'?[b.st||'Chưa đọc']:sp(b[k])).map(nz);
 const chap=b=>parseInt(b.c)||0;
 function counts(k){const m={};books.forEach(b=>new Set(vals(b,k)).forEach(v=>m[v]=(m[v]||0)+1));const T=(TAX[k]||[]).map(nz);return T.map(v=>[v,m[v]||0]).concat(Object.entries(m).filter(([v])=>!T.includes(v)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'vi')))}
+let minM=1;
+const picked=()=>Object.entries(sel).flatMap(([k,x])=>[...x].map(v=>[k,v]));
+const hits=b=>picked().filter(([k,v])=>vals(b,k).includes(v)).map(x=>x[1]);
 function filtered(){const t=q.toLowerCase();return books.map((b,i)=>[b,i]).filter(([b])=>{
  if(t&&!(b.n+' '+b.a+' '+b.note).toLowerCase().includes(t))return false;
  const on=Object.entries(sel).filter(([,s])=>s.size);
  return !on.length||on.some(([k,s])=>vals(b,k).some(v=>s.has(v)))}).sort((x,y)=>{const a=x[0],b=y[0];
+ const mt=hits(b).length-hits(a).length;if(mt)return mt;
  const sc=(va,vb,d)=>{if(!va&&!vb)return 0;if(!va)return 1;if(!vb)return -1;return (va-vb)*(d==='desc'?-1:1)};
  if(SO.rt){const r=sc(a.rt||0,b.rt||0,SO.rt);if(r)return r}
  if(SO.c){const r=sc(chap(a),chap(b),SO.c);if(r)return r}
@@ -894,7 +905,7 @@ const sIdx=b=>Math.max(0,ST.indexOf(b.st));
 const badge=b=>`<span class="badge s${sIdx(b)}">${ic(SI[sIdx(b)])}${e(ST[sIdx(b)])}</span>`;
 function renderLib(target){
  const n=books.length,done=books.filter(b=>b.st==='Đọc xong').length,rd=books.filter(b=>b.st==='Đang đọc').length,ps=books.filter(b=>b.st==='Tạm dừng').length,pc=n?Math.round(done/n*100):0;
- const L=filtered(),act=Object.entries(sel).flatMap(([k,s])=>[...s].map(v=>[k,v]));
+ const all=filtered(),tot=picked().length,min=Math.min(minM,tot||1),L=min>1?all.filter(([b])=>hits(b).length>=min):all,act=Object.entries(sel).flatMap(([k,s])=>[...s].map(v=>[k,v]));
  const fc=counts(openF);
  (target||document.getElementById('app')).innerHTML=`
  <section class="box"><div class="hd"><span>REF: LIB-2026 / FILE-001</span><span id="cs">${csText()}</span></div>
@@ -915,11 +926,12 @@ function renderLib(target){
  ${act.length?`<div class="chips" style="margin-top:14px"><span class="lbl" style="align-self:center">Đang lọc:</span>${act.map(([k,v])=>`<button class="chip on" data-a="rm" data-k="${k}" data-v="${e(v)}">${e(v)} ${ic('x')}</button>`).join('')}<button class="chip" data-a="clr">Xóa hết</button></div>`:''}
  </div></section>
  <section class="box"><div class="hd"><span>SEC-03 / Danh mục truyện</span><span>${String(L.length).padStart(3,'0')} / ${String(n).padStart(3,'0')}</span></div><div class="bd">
+ ${tot>1?`<div class="chips mbar"><span class="lbl">Mức khớp (xếp từ cao xuống)</span>${Array.from({length:tot},(_,i)=>i+1).map(k=>{const c=all.filter(([b])=>hits(b).length>=k).length;return c?`<button class="chip ${min===k?'on':''}" data-a="minm" data-v="${k}">${k===1?'Tất cả':k===tot?'Đủ '+k+' tag':'Từ '+k+' tag'} <s>${c}</s></button>`:''}).join('')}</div>`:''}
  ${n<SHEET_TOTAL?`<div class="note" style="margin-bottom:14px">Hiện có ${n}/${SHEET_TOTAL} truyện của sheet.</div>`:''}
- ${L.length?`<div class="grid">${L.map(([b,i])=>`<div class="card" tabindex="0" data-a="open" data-i="${i}"><div class="meta">${tagOf(b)?`<span class="tg">${e(tagOf(b))}</span>`:'<span></span>'}${badge(b)}</div>
+ ${L.length?`<div class="grid">${L.map(([b,i])=>{const h=tot>1?hits(b):[];return `<div class="card ${h.length?'m'+Math.min(h.length,3):''}" tabindex="0" data-a="open" data-i="${i}">${h.length?`<div class="mk"><b>${'●'.repeat(Math.min(h.length,5))} ${h.length}/${tot} tag</b> ${h.map(e).join(', ')}</div>`:''}<div class="meta">${tagOf(b)?`<span class="tg">${e(tagOf(b))}</span>`:'<span></span>'}${badge(b)}</div>
  <h3>${e(title(b))}</h3><div class="meta"><span>${ic('user')} ${e(b.a||'Chưa rõ tác giả')}</span><span>${chap(b)?chap(b)+' chương':''}</span></div>
  ${b.m?`<div class="chips">${lkA(b,'card-link',1)}</div>`:''}
- <div class="chips">${vals(b,'g').concat(vals(b,'t')).slice(0,4).map(v=>`<span class="tg">${e(v)}</span>`).join('')}</div><div class="meta">${stars(b.rt)}</div></div>`).join('')}</div>`:'<div class="empty">Không có truyện phù hợp bộ lọc.</div>'}
+ <div class="chips">${vals(b,'g').concat(vals(b,'t')).slice(0,4).map(v=>`<span class="tg">${e(v)}</span>`).join('')}</div><div class="meta">${stars(b.rt)}</div></div>`}).join('')}</div>`:'<div class="empty">Không có truyện phù hợp bộ lọc.</div>'}
  </div><div class="ft"><span>Source</span><span>localStorage · Lexend</span></div></section>`;
 }
 let qT=null,cT=null;
@@ -970,7 +982,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(
  else if(a==='fac'){openF=openF===v?'':v;render()}
  else if(a==='val'){(sel[openF]=sel[openF]||new Set());sel[openF].has(v)?sel[openF].delete(v):sel[openF].add(v);render()}
  else if(a==='rm'){sel[t.dataset.k].delete(v);render()}
- else if(a==='clr'){sel={};render()}
+ else if(a==='clr'){sel={};minM=1;render()}
+ else if(a==='minm'){minM=+v;render()}
  else if(a==='open')detail(+t.dataset.i);
  else if(a==='add'){tab='add';render();scrollTo(0,0)}
  else if(a==='edit')form(view);
