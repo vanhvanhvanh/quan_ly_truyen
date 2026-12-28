@@ -212,6 +212,15 @@ button,select,.card,.qi,.chip,label.btn{touch-action:manipulation;-webkit-tap-hi
 .lks,.lk-list{display:grid;gap:8px;justify-items:start}.lk-list{width:100%}
 .lk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px;width:100%}
 @media(max-width:560px){.lk{grid-template-columns:minmax(0,1fr) auto}.lk .lk-t{grid-column:1/-1}}
+.fg{display:grid;margin-top:14px}
+.fg-row{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0;border-top:1px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
+.fg-row>.lbl{padding-top:6px}
+.fg-btns{display:flex;flex-wrap:wrap;gap:6px}
+.fb{font-size:12.5px;padding:4px 10px;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+.fb.has{border-color:var(--ink);font-weight:600}
+.fb.open{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fg-panel{margin-top:6px;padding:12px;border:1px solid var(--ink);border-radius:4px}
+@media(max-width:560px){.fg-row{grid-template-columns:minmax(0,1fr);gap:4px}.fg-row>.lbl{padding-top:0}}
 </style>
 </head>
 <body>
@@ -248,6 +257,7 @@ function themeModal(){const cur=document.documentElement.dataset.theme||(matchMe
 
 const F=[['n','Tên truyện'],['a','Tác giả'],['g','Thể loại'],['v','Thị giác tác phẩm'],['h','Huyền huyễn'],['b','Bối cảnh'],['l','Lĩnh vực'],['t','Thời không'],['x','Xu hướng / không khí truyện'],['top','Thiết lập Top / Bro'],['bot','Thiết lập Bot / Sis'],['r','Mối quan hệ'],['s1','Giới tính Top'],['s2','Giới tính Bot'],['c','Số chương'],['st','Trạng thái đọc'],['m','Link truyện'],['note','Ghi chú']];
 const FAC=[['g','Thể loại','layers'],['v','Thị giác','user'],['h','Huyền huyễn','star'],['b','Bối cảnh thế giới','globe'],['l','Xoay quanh lĩnh vực','book'],['t','Thời không','clock'],['x','Xu hướng / không khí truyện','heart'],['top','Thiết lập TOP / BRO','user'],['bot','Thiết lập BOT / SIS','user'],['r','Mối quan hệ','user'],['s1','Giới tính TOP / BRO','tag'],['s2','Giới tính BOT / SIS','tag'],['st','Trạng thái','check']];
+const FG=[['Tác phẩm',[['g','Thể loại'],['v','Thị giác'],['x','Không khí']]],['Thế giới',[['b','Bối cảnh'],['t','Thời không'],['h','Huyền huyễn'],['l','Lĩnh vực']]],['Nhân vật',[['top','Top / Bro'],['bot','Bot / Sis'],['r','Quan hệ'],['s1','Giới tính Top'],['s2','Giới tính Bot']]],['Đọc',[['st','Trạng thái']]]];
 const ST=['Chưa đọc','Đang đọc','Đọc xong','Tạm dừng','Drop'],SI=['book','clock','check','pause','x'];
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const links=s=>String(s||'').split(/\n+|\s+(?=https?:\/\/)/).map(x=>x.trim()).filter(Boolean).map(x=>{const [u,...r]=x.split(/\s+/);return{u,t:r.join(' ')}});
@@ -276,7 +286,7 @@ const SEED=[["[1TG trong XN] Thái Tử Điên Khùng U Ám Và Bé Thư Đồng
 S("[BG-H] Bé Chanh Siêu Chua - Thập Cửu Thúc","Đang đọc"),S("[BG-H] Khách Trọ","Đang đọc"),S("[BG-H] Rắp Tâm Chiếm Đoạt","Đang đọc"),S("[NP] Cách Beta Sinh Tồn Trong Mạt Thế","Đang đọc"),
 S("[Mục lục] Chào Mừng Đến Với Phòng Livestream Ác Mộng – Tang Ốc – Edit Adudu","Tạm dừng",5)];
 const mk=a=>{const o={id:uid()};F.forEach((f,i)=>o[f[0]]=String(a[i]??'').trim());const r=a[18];o.rt=typeof r==='number'?r:(String(r||'').match(/★/g)||[]).length;return o};
-let books=[],q='',SO={rt:'',c:'',n:'asc'},sel={},openF='g',view=null;
+let books=[],q='',SO={rt:'',c:'',n:'asc'},sel={},openF='',view=null;
 
 /* ===== Lưu tiến độ: trình duyệt + đám mây (db riêng tư) + file sao lưu ===== */
 let cloudState='local',CL=null,cloudOK=false,pushT=null;
@@ -873,7 +883,8 @@ const chap=b=>parseInt(b.c)||0;
 function counts(k){const m={};books.forEach(b=>new Set(vals(b,k)).forEach(v=>m[v]=(m[v]||0)+1));const T=(TAX[k]||[]).map(nz);return T.map(v=>[v,m[v]||0]).concat(Object.entries(m).filter(([v])=>!T.includes(v)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'vi')))}
 function filtered(){const t=q.toLowerCase();return books.map((b,i)=>[b,i]).filter(([b])=>{
  if(t&&!(b.n+' '+b.a+' '+b.note).toLowerCase().includes(t))return false;
- return Object.entries(sel).every(([k,s])=>!s.size||vals(b,k).some(v=>s.has(v)))}).sort((x,y)=>{const a=x[0],b=y[0];
+ const on=Object.entries(sel).filter(([,s])=>s.size);
+ return !on.length||on.some(([k,s])=>vals(b,k).some(v=>s.has(v)))}).sort((x,y)=>{const a=x[0],b=y[0];
  const sc=(va,vb,d)=>{if(!va&&!vb)return 0;if(!va)return 1;if(!vb)return -1;return (va-vb)*(d==='desc'?-1:1)};
  if(SO.rt){const r=sc(a.rt||0,b.rt||0,SO.rt);if(r)return r}
  if(SO.c){const r=sc(chap(a),chap(b),SO.c);if(r)return r}
@@ -899,8 +910,8 @@ function renderLib(target){
  <div class="row"><label class="in srch" style="display:flex">${ic('search')}<input id="q" placeholder="Tìm tên truyện, tác giả, ghi chú…" value="${e(q)}"></label>
  <button class="btn" data-a="theme" aria-label="Đổi giao diện">${ic('sun')}Giao diện</button></div>
  <div class="sorts">${[["n", "Tên", [["", "— Mặc định —"], ["asc", "A đến Z"], ["desc", "Z đến A"]]], ["rt", "Đánh giá", [["", "— Không sắp xếp —"], ["asc", "Thấp đến cao"], ["desc", "Cao đến thấp"]]], ["c", "Số chương", [["", "— Không sắp xếp —"], ["asc", "Ít đến nhiều"], ["desc", "Nhiều đến ít"]]]].map(g=>`<label><span class="lbl">${ic('sort')} ${g[1]}</span><select class="in" data-sort="${g[0]}" aria-label="Sắp xếp theo ${g[1]}">${g[2].map(o=>`<option value="${e(o[0])}"${SO[g[0]]===o[0]?' selected':''}>${e(o[1])}</option>`).join('')}</select></label>`).join('')}</div>
- <div class="facets">${FAC.map(f=>`<button class="chip ${openF===f[0]?'on':''}" data-a="fac" data-v="${f[0]}">${ic(f[2])}${f[1]}${sel[f[0]]&&sel[f[0]].size?' ('+sel[f[0]].size+')':''}</button>`).join('')}</div>
- <div class="chips">${fc.length?fc.map(([v,c])=>`<button class="chip ${sel[openF]&&sel[openF].has(v)?'on':''}" data-a="val" data-v="${e(v)}">${e(v)} <s>${c}</s></button>`).join(''):'<span class="note">Chưa có dữ liệu cho mục này.</span>'}</div>
+ <div class="fg">${FG.map(([name,ks])=>`<div class="fg-row"><span class="lbl">${name}</span><div class="fg-btns">${ks.map(([k,l])=>{const c=sel[k]?sel[k].size:0;return `<button class="fb ${openF===k?'open':''} ${c?'has':''}" data-a="fac" data-v="${k}" aria-expanded="${openF===k}">${l}${c?` <b>${c}</b>`:''}</button>`}).join('')}</div></div>`).join('')}</div>
+ ${openF?`<div class="fg-panel chips">${fc.filter(([v,c])=>c||(sel[openF]&&sel[openF].has(v))).map(([v,c])=>`<button class="chip ${sel[openF]&&sel[openF].has(v)?'on':''}" data-a="val" data-v="${e(v)}">${e(v)} <s>${c}</s></button>`).join('')||'<span class="note">Chưa có truyện nào gắn tag trong mục này.</span>'}</div>`:''}
  ${act.length?`<div class="chips" style="margin-top:14px"><span class="lbl" style="align-self:center">Đang lọc:</span>${act.map(([k,v])=>`<button class="chip on" data-a="rm" data-k="${k}" data-v="${e(v)}">${e(v)} ${ic('x')}</button>`).join('')}<button class="chip" data-a="clr">Xóa hết</button></div>`:''}
  </div></section>
  <section class="box"><div class="hd"><span>SEC-03 / Danh mục truyện</span><span>${String(L.length).padStart(3,'0')} / ${String(n).padStart(3,'0')}</span></div><div class="bd">
@@ -956,7 +967,7 @@ const cell=s=>String(s).replace(/[\t\r\n]+/g,' ');
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t){if(ev.target.id==='md')modal('');return}
  const a=t.dataset.a,v=t.dataset.v;
  if(a==='close')modal('');
- else if(a==='fac'){openF=v;render()}
+ else if(a==='fac'){openF=openF===v?'':v;render()}
  else if(a==='val'){(sel[openF]=sel[openF]||new Set());sel[openF].has(v)?sel[openF].delete(v):sel[openF].add(v);render()}
  else if(a==='rm'){sel[t.dataset.k].delete(v);render()}
  else if(a==='clr'){sel={};render()}
